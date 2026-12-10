@@ -140,7 +140,11 @@ if ($null -ne $PrivateFunctions) {
 # files and does NOT inherit the source FogApi.psm1's body, so anything the source
 # psm1 runs at import has to be re-emitted here or it silently does not happen in
 # the shipped module. Emitted last, after every function it may call exists.
-if (Test-Path (Join-Path $modulePath 'Private' 'Register-FogTypeData.ps1')) {
+# Checks both folders: the function moved from Private to Public in #83, and
+# checking only Private then left it out silently, so 2612.11.2 shipped with
+# no type data (no default host view, ToString, methods or SysUuid).
+if ((Test-Path (Join-Path $modulePath 'Public' 'Register-FogTypeData.ps1')) -or
+    (Test-Path (Join-Path $modulePath 'Private' 'Register-FogTypeData.ps1'))) {
 	Add-Content -Path $moduleFile -Value "`nRegister-FogTypeData";
 }
 
