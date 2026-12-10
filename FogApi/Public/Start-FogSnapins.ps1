@@ -16,21 +16,31 @@ function Start-FogSnapins {
     .PARAMETER taskTypeid
     the id of the task to start, defaults to 12
 
+    .PARAMETER TaskRequest
+    A task request body, from New-FogTaskRequest or as a hashtable, used as the
+    base for the task this queues. This cmdlet still sets deploySnapins itself;
+    anything else the request carries is sent as given. An escape hatch for a
+    field this cmdlet does not expose.
     .EXAMPLE
     Start-FogSnapins
 
     will get the current host's id and start all snapins on it
 
     .EXAMPLE
-    Start-FogSnapins -hostid 1234
+    Start-FogSnapins -hostid 42
 
-    will start all snapins on the host with the id 1234
+    will start all snapins on the host with the id 42
+
+    Expected output:
+    ""
 
     .EXAMPLE
-    Get-foghost -hostname 'somehost' | Start-FogSnapins
+    Get-foghost -hostname 'MeowMachine' | Start-FogSnapins
 
-    will get the host object for the host named 'somehost' and start all snapins on it
+    will get the host object for the host named 'MeowMachine' and start all snapins on it
 
+    Expected output:
+    ""
 
 #>
 
@@ -39,14 +49,17 @@ function Start-FogSnapins {
         [parameter(ValueFromPipeline=$true,ParameterSetName='byObj')]
         $fogHost,
         [parameter(ParameterSetName='byid')]
-        $hostid = ((Get-FogHost).id),
-        $taskTypeid = '12'
+        $hostid,
+        $taskTypeid = '12',
+        [FogTaskRequest]$TaskRequest
     )
-    
+
     process {
         if ($null -ne $_) {
             $fogHost = $_;
             $hostid = $fogHost.id;
+        } elseif ($null -eq $hostid) {
+            $hostid = (Get-FogHost).id;
         }
         Write-Verbose "Stopping any queued snapin tasks";
         try {
@@ -69,10 +82,10 @@ function Start-FogSnapins {
         # $snapAssocs = Invoke-FogApi -uriPath snapinassociation -Method Get;
         # $snaps = $snapAssocs.snapinassociations | ? hostid -eq $hostid;
         Write-Verbose "starting all snapin task for host";
-        $json = (@{
-            "taskTypeID"=$taskTypeid;
-            "deploySnapins"=-1;
-        } | ConvertTo-Json);
+        $request = if ($PSBoundParameters.ContainsKey('TaskRequest')) { $TaskRequest } else { [FogTaskRequest]::new() }
+        if ($null -eq $request.taskTypeID)    { $request.taskTypeID = $taskTypeid }
+        if ($null -eq $request.deploySnapins) { $request.deploySnapins = -1 }
+        $json = $request.ToJson();
         $result = New-FogObject -type objecttasktype -coreTaskObject host -jsonData $json -IDofObject $hostid;
         Write-Verbose "Snapin tasks have been queued on the server";
         return $result;

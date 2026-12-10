@@ -1,10 +1,14 @@
 # FogAPI
 
+## [Add-FogHostGroup](Add-FogHostGroup.md)
+
 ## [Add-FogHostMac](Add-FogHostMac.md)
 
 ## [Add-FogResultData](Add-FogResultData.md)
 
 ## [Approve-FogPendingMac](Approve-FogPendingMac.md)
+
+## [Clear-WinBootNext](Clear-WinBootNext.md)
 
 ## [Deny-FogPendingMac](Deny-FogPendingMac.md)
 
@@ -70,7 +74,11 @@
 
 ## [Get-WinBcdPxeId](Get-WinBcdPxeId.md)
 
+## [Get-WinBootNext](Get-WinBootNext.md)
+
 ## [Get-WinEfiMountLetter](Get-WinEfiMountLetter.md)
+
+## [Get-WinNetBootOption](Get-WinNetBootOption.md)
 
 ## [Install-FogService](Install-FogService.md)
 
@@ -82,7 +90,11 @@
 
 ## [New-FogObject](New-FogObject.md)
 
+## [New-FogSnapin](New-FogSnapin.md)
+
 ## [Receive-FogImage](Receive-FogImage.md)
+
+## [Remove-FogHostGroup](Remove-FogHostGroup.md)
 
 ## [Remove-FogObject](Remove-FogObject.md)
 
@@ -93,6 +105,8 @@
 ## [Reset-HostEncryption](Reset-HostEncryption.md)
 
 ## [Resolve-HostID](Resolve-HostID.md)
+
+## [Send-FogGroupTask](Send-FogGroupTask.md)
 
 ## [Send-FogImage](Send-FogImage.md)
 
@@ -110,6 +124,8 @@
 
 ## [Set-FogSnapins](Set-FogSnapins.md)
 
+## [Set-WinBootNext](Set-WinBootNext.md)
+
 ## [Set-WinToBootToPxe](Set-WinToBootToPxe.md)
 
 ## [Start-FogSnapin](Start-FogSnapin.md)
@@ -119,6 +135,8 @@
 ## [Test-FogVerAbove1dot6](Test-FogVerAbove1dot6.md)
 
 ## [Test-StringNotNullOrEmpty](Test-StringNotNullOrEmpty.md)
+
+## [Update-FogGroup](Update-FogGroup.md)
 
 ## [Update-FogObject](Update-FogObject.md)
 

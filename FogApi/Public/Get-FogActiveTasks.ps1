@@ -11,6 +11,9 @@ function Get-FogActiveTasks {
 
     This will list any active tasks and their properties
 
+    Expected output:
+    [ { "id": 1, "name": "ExampleTask" } ]
+
     #>
     
     [CmdletBinding()]
@@ -18,6 +21,6 @@ function Get-FogActiveTasks {
     
     process {
         $result = Get-FogObject -type objectactivetasktype -coreActiveTaskObject task
-        return $result.data;
+        return (Add-FogTypeName -InputObject $result.data -TypeName 'FogApi.Task');
     }
 }

@@ -10,13 +10,16 @@ function Get-FogHostGroup {
     The hostid to get the group memberships of
 
     .EXAMPLE
-    Get-FogGroup -hostId ((Get-FogHost -hostname "computerName").id)
+    Get-FogHostGroup -hostId ((Get-FogHost -hostname "MeowMachine").id)
 
-    Gets the fog group membership(s) of the fog host with the name computerName
+    Gets the fog group membership(s) of the fog host with the name MeowMachine
+
+    Expected output:
+    [ { "name": "TestGroup" }, { "name": "TestGroup" } ]
 
 #>
     [CmdletBinding(DefaultParameterSetName='byId')]
-    [Alias('Get-FogGroup')]
+    [Alias('Get-FogHostGroups')]
     param (
         [parameter(ValueFromPipeline=$true,ParameterSetName='byHost')]
         $fogHost,
@@ -44,7 +47,7 @@ function Get-FogHostGroup {
         } else {
             $groups = $Null;
         }
-        return $groups;
+        return (Add-FogTypeName -InputObject $groups -TypeName 'FogApi.Group');
     }
 
 }

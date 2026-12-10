@@ -11,6 +11,9 @@ function Get-FogSnapins {
     Get-FogSnapins
 
     Returns an array of objects with details of each snapin.
+
+    Expected output:
+    [ { "id": 5, "name": "office365" }, { "id": 6, "name": "chrome" } ]
 #>
     
     [CmdletBinding()]
@@ -18,7 +21,7 @@ function Get-FogSnapins {
     
     
     process {
-        return (Get-FogObject -type object -coreObject snapin).data;
+        return (Add-FogTypeName -InputObject (Get-FogObject -type object -coreObject snapin).data -TypeName 'FogApi.Snapin');
     }
     
     
