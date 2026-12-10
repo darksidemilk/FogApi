@@ -113,6 +113,9 @@ Describe 'Get-FogCoreObjectList by version' {
         $script:Old | Should -Contain 'imaginglog'
         $script:Current | Should -Not -Contain 'imaginglog'
         $script:Current | Should -Contain 'site'
+        # First routed in FOG 1.7.0.
+        $script:Current | Should -Contain 'syncpath'
+        $script:Current | Should -Contain 'syncpathassociation'
     }
 
     It 'gives <_> the current list, not the 1.5 one' -ForEach @('1.7.0', '1.7.1.12', '1.8.0', '2.0.0') {

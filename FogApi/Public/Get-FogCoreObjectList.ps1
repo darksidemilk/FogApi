@@ -20,6 +20,10 @@ ValidateSet entry breaks callers while adding one never does:
   unisearch        Find-FogObject's sentinel for a universal search
   siteassociation  a spelling older callers may already pass
 
+syncpath and syncpathassociation were added by hand for FOG 1.7.0, which routes
+both; it is the first release to. The current list is then every class FOG 1.7.0
+routes, plus the kept entries below.
+
 The 1.6 list was last edited by hand (FOG 1.6.1.43, fogproject PR #2208):
 fourteen classes added, including regprofile. The generator could not run
 against that FOG: dump-openapi.php still expects lib/fog, and the server's
@@ -79,7 +83,8 @@ Returns the 1.5 class names.
             'printerassociation', 'pxemenuoptions', 'regprofile', 'role', 'rolepermission', 'roleuserassociation',
             'roleusergroupassociation', 'scheduledtask', 'setting', 'site', 'siteassociation', 'snapin',
             'snapinassociation', 'snapingroupassociation', 'snapinjob', 'snapintask', 'software', 'softwareassociation',
-            'softwarestatus', 'storagegroup', 'storagenode', 'task', 'tasklog', 'taskstate',
+            'softwarestatus', 'storagegroup', 'storagenode', 'syncpath', 'syncpathassociation', 'task',
+            'tasklog', 'taskstate',
             'tasktype', 'unisearch', 'user', 'usergroup', 'usergroupmember', 'usertracking'
         )
     }
