@@ -2,6 +2,13 @@
 
 ## 11.x
 
+### 2612.11.4
+
+	Release: type data and portable paths in the published module (#91)
+
+The published module now registers its type data: hosts show id, name, description and ip by default, and have ToString, Refresh/Deploy/Cancel and SysUuid. No earlier release had it, because build.ps1 never added the Register-FogTypeData call. The lib, bin and tools paths now use Join-Path, so the published module can create its settings file on Linux and macOS. The release now stops before publishing if the built module has no type data. Details: #90.
+see https://fogapi.readthedocs.io/en/latest/ReleaseNotes/ for full historical change log
+
 ### 2612.11.3
 
 	Release: FOG 1.7 support and type data fix (#88)
@@ -738,6 +745,7 @@ see https://fogapi.readthedocs.io/en/latest/ReleaseNotes/ for full historical ch
     - Fixed Approve-FogPendingMac so it makes a given mac not pending instead of keeping it pending
     - Fixed Get-PendingMacsForHost so it uses less pipeline and more separate commands that was causing it to return all pending macs in some cases, rather than just for a given host
     - Added hostID param to get-foghost so you can get a host from the internal hostID if you already have that
+
 
 
 

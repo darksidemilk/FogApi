@@ -12,7 +12,7 @@
 RootModule = 'FogApi.psm1'
 
 # Version number of this module.
-ModuleVersion = '2612.11.3'
+ModuleVersion = '2612.11.4'
 
 # Supported PSEditions
 CompatiblePSEditions = 'Desktop', 'Core'
@@ -267,11 +267,11 @@ PrivateData = @{
 
         # ReleaseNotes of this module
         ReleaseNotes = '
-# 2612.11.3
+# 2612.11.4
 
-	Release: FOG 1.7 support and type data fix (#88)
+	Release: type data and portable paths in the published module (#91)
 
-FOG 1.7 support: on FOG 1.7 the -coreObject check used the 1.5 class list, so every class added in 1.6 failed. Every version other than 1.5 now gets the current list, which also gains syncpath and syncpathassociation (new in FOG 1.7.0). Type data is registered again: 2612.11.2 left it out, so hosts showed every property and had no ToString, Refresh/Deploy/Cancel or SysUuid. Details: #87.
+The published module now registers its type data: hosts show id, name, description and ip by default, and have ToString, Refresh/Deploy/Cancel and SysUuid. No earlier release had it, because build.ps1 never added the Register-FogTypeData call. The lib, bin and tools paths now use Join-Path, so the published module can create its settings file on Linux and macOS. The release now stops before publishing if the built module has no type data. Details: #90.
 
 Full change log history available at https://fogapi.readthedocs.io/en/latest/ReleaseNotes/'
 
