@@ -142,8 +142,12 @@ function Get-WinNetBootOption {
             return $null;
         }
 
-        # BootOrder position first, then IPv4 ahead of IPv6 only, then the
-        # boot number so the order is stable between runs.
-        return ($found | Sort-Object @{Expression = 'BootOrderIndex'}, @{Expression = {-not $_.IPv4}}, @{Expression = 'BootNumber'});
+        # IPv6 only entries last, because FOG serves pxe over IPv4. That has to be
+        # the first key: sorted after BootOrderIndex it only broke ties, and an IPv6
+        # only entry earlier in BootOrder still came first. Entries with no IP node
+        # at all (VirtualBox keeps only the MAC node) are not IPv6 only and keep
+        # their place. Then BootOrder position, then the boot number so the order is
+        # stable between runs.
+        return ($found | Sort-Object @{Expression = {[bool]($_.IPv6 -and -not $_.IPv4)}}, @{Expression = 'BootOrderIndex'}, @{Expression = 'BootNumber'});
     }
 }
