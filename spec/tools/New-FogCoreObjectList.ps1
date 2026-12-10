@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-Writes FogApi/Private/Get-FogCoreObjectList.ps1 from the resolved spec.
+Writes FogApi/Public/Get-FogCoreObjectList.ps1 from the resolved spec.
 
 .DESCRIPTION
 Get-DynmicParam built the -coreObject ValidateSet from a class list typed into
@@ -36,7 +36,7 @@ dressed as a fact.
 Path to the resolved spec. Defaults to spec/fog-api-spec.json.
 
 .PARAMETER OutFile
-Where to write. Defaults to FogApi/Private/Get-FogCoreObjectList.ps1.
+Where to write. Defaults to FogApi/Public/Get-FogCoreObjectList.ps1.
 
 .EXAMPLE
 ./spec/tools/New-FogCoreObjectList.ps1
@@ -54,7 +54,7 @@ $specRoot = Split-Path -Parent (Split-Path -Parent $PSCommandPath)
 $repoRoot = Split-Path -Parent $specRoot
 if (-not $SpecFile) { $SpecFile = Join-Path $specRoot 'fog-api-spec.json' }
 if (-not $OutFile) {
-    $OutFile = Join-Path (Join-Path (Join-Path $repoRoot 'FogApi') 'Private') 'Get-FogCoreObjectList.ps1'
+    $OutFile = Join-Path (Join-Path (Join-Path $repoRoot 'FogApi') 'Public') 'Get-FogCoreObjectList.ps1'
 }
 
 $spec = Get-Content -LiteralPath $SpecFile -Raw | ConvertFrom-Json
@@ -85,7 +85,8 @@ The -coreObject ValidateSet values for a given fog version.
 .DESCRIPTION
 GENERATED FILE. Do not edit. Rebuild with spec/tools/New-FogCoreObjectList.ps1.
 
-The 1.6 list is every route class the server serves, taken from
+Any version that is not 1.5 (1.6, 1.7 and later) gets the current list. It is
+every route class the server serves, taken from
 spec/fog-api-spec.json, which is built from the server's own OpenAPI document.
 It used to be typed into Get-DynmicParam and had drifted by seven classes --
 role, rolepermission, roleuserassociation, roleusergroupassociation, usergroup,
@@ -107,7 +108,12 @@ The fog version string, as Get-FogVersion reports it.
 .EXAMPLE
 Get-FogCoreObjectList -version '1.6.0'
 
-Returns the 1.6 class names.
+Returns the current class names. '1.7.0' and later return the same list.
+
+.EXAMPLE
+Get-FogCoreObjectList -version '1.5.10'
+
+Returns the 1.5 class names.
 #>
     [CmdletBinding()]
     param (
@@ -115,23 +121,28 @@ Returns the 1.6 class names.
     )
 
     process {
-        if (`$version -like '1.6*') {
+        # Only 1.5 gets the old list. Every other version, including 1.7 and
+        # later, gets the list generated from the newest spec. This matches
+        # Test-FogVerAbove1dot6, which treats anything that is not 1.5 as the
+        # newer API. Matching '1.6*' here sent 1.7 to the 1.5 list, so every
+        # class added in 1.6 failed parameter binding.
+        if (`$version -like '1.5*') {
             return @(
-$($lines -join "`n")
+                'clientupdater', 'dircleaner', 'greenfog', 'group', 'groupassociation',
+                'history', 'hookevent', 'host', 'hostautologout', 'hostscreensetting',
+                'image', 'imageassociation', 'imagepartitiontype', 'imagetype',
+                'imaginglog', 'inventory', 'ipxe', 'keysequence', 'macaddressassociation',
+                'module', 'moduleassociation', 'multicastsession',
+                'multicastsessionassociation', 'nodefailure', 'notifyevent', 'os', 'oui',
+                'plugin', 'powermanagement', 'printer', 'printerassociation',
+                'pxemenuoptions', 'scheduledtask', 'service', 'setting', 'snapin',
+                'snapinassociation', 'snapingroupassociation', 'snapinjob', 'snapintask',
+                'storagegroup', 'storagenode', 'task', 'tasklog', 'taskstate', 'tasktype',
+                'unisearch', 'user', 'usercleanup', 'usertracking', 'virus'
             )
         }
         return @(
-            'clientupdater', 'dircleaner', 'greenfog', 'group', 'groupassociation',
-            'history', 'hookevent', 'host', 'hostautologout', 'hostscreensetting',
-            'image', 'imageassociation', 'imagepartitiontype', 'imagetype',
-            'imaginglog', 'inventory', 'ipxe', 'keysequence', 'macaddressassociation',
-            'module', 'moduleassociation', 'multicastsession',
-            'multicastsessionassociation', 'nodefailure', 'notifyevent', 'os', 'oui',
-            'plugin', 'powermanagement', 'printer', 'printerassociation',
-            'pxemenuoptions', 'scheduledtask', 'service', 'setting', 'snapin',
-            'snapinassociation', 'snapingroupassociation', 'snapinjob', 'snapintask',
-            'storagegroup', 'storagenode', 'task', 'tasklog', 'taskstate', 'tasktype',
-            'unisearch', 'user', 'usercleanup', 'usertracking', 'virus'
+$($lines -join "`n")
         )
     }
 
@@ -139,4 +150,4 @@ $($lines -join "`n")
 "@
 
 Set-Content -LiteralPath $OutFile -Value $content -Encoding utf8
-Write-Host "wrote $OutFile with $($all.Count) 1.6 class names"
+Write-Host "wrote $OutFile with $($all.Count) current class names"

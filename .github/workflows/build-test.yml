@@ -55,6 +55,13 @@ jobs:
                 import-module $builtPath -ea 0
                 if ($null -ne (Get-module $modulename -ea 0)) {
                     "Built module imported successfully!`n$((Get-module $modulename) | out-string)" | out-host
+                    # The built psm1 does not run the source psm1's body, so import-time
+                    # calls must be re-emitted by invoke-modulebuild.ps1. 2612.11.2 shipped
+                    # without Register-FogTypeData's call, and import alone did not notice.
+                    if ($null -eq (Get-TypeData FogApi.Host)) {
+                        throw "The built module did not register its type data: Get-TypeData FogApi.Host is empty. Check the import-time calls in invoke-modulebuild.ps1."
+                    }
+                    "Type data registered: FogApi.Host default view = $((Get-TypeData FogApi.Host).DefaultDisplayPropertySet.ReferencedProperties -join ', ')" | out-host
                     return $true;
                 } else {
                     Write-Error "Failed to import module!"
