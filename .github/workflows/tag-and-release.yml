@@ -71,6 +71,11 @@ jobs:
             "Building docs, module, and incrementing version..." | out-host;
             .\build.ps1 -releasenote "$($releaseNote | out-string)"
             $version = (Test-ModuleManifest .\FogApi\FogApi.psd1).version
+            # Check the module this job publishes, which build.ps1 assembles with its own
+            # code. build-test.yml only checks invoke-modulebuild.ps1's build, so build.ps1
+            # drifted unnoticed and no release before 2612.11.4 registered its type data.
+            pwsh -NoLogo -NoProfile -Command "Import-Module ./_module_build/FogApi/FogApi.psd1 -Force -WarningAction SilentlyContinue; if (`$null -eq (Get-TypeData FogApi.Host)) { exit 1 }"
+            if ($LASTEXITCODE -ne 0) { throw "The module build.ps1 built does not register its type data (Get-TypeData FogApi.Host is empty). Aborting before pushing or publishing." }
             "Pushing Changes from publish" | out-host;
             git add -A
             git commit -m "$($releaseNote | out-string) - publish build for $version"
