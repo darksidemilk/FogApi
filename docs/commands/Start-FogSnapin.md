@@ -14,26 +14,26 @@ Starts a single snapin task for a given machine
 
 ### byId (Default)
 ```
-Start-FogSnapin [-hostID <Object>] [-snapinId <String[]>] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+Start-FogSnapin [-hostID <Object>] [-snapinId <String[]>] [-TaskRequest <FogTaskRequest>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### byName
 ```
-Start-FogSnapin [-hostID <Object>] [-snapinname <String[]>] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+Start-FogSnapin [-hostID <Object>] [-snapinname <String[]>] [-TaskRequest <FogTaskRequest>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### byName-byobj
 ```
-Start-FogSnapin [-fogHost <Object>] [-snapinname <String[]>] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+Start-FogSnapin [-fogHost <Object>] [-snapinname <String[]>] [-TaskRequest <FogTaskRequest>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### byId-byobj
 ```
-Start-FogSnapin [-fogHost <Object>] [-snapinId <String[]>] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+Start-FogSnapin [-fogHost <Object>] [-snapinId <String[]>] [-TaskRequest <FogTaskRequest>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -116,6 +116,26 @@ The id of the snapin to deploy
 ```yaml
 Type: String[]
 Parameter Sets: byId, byId-byobj
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -TaskRequest
+A task request body, from New-FogTaskRequest or as a hashtable, used as the
+base for the task this queues.
+This cmdlet still sets deploySnapins itself;
+anything else the request carries is sent as given.
+An escape hatch for a
+field this cmdlet does not expose.
+
+```yaml
+Type: FogTaskRequest
+Parameter Sets: (All)
 Aliases:
 
 Required: False

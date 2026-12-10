@@ -14,12 +14,14 @@ Sends a wake on task to a given host by host object gotten with get-foghost or b
 
 ### byHostObject
 ```
-Send-FogWolTask [-hostObj <Object>] [-ProgressAction <ActionPreference>] [<CommonParameters>]
+Send-FogWolTask [-hostObj <Object>] [-TaskRequest <FogTaskRequest>] [-ProgressAction <ActionPreference>]
+ [<CommonParameters>]
 ```
 
 ### byname
 ```
-Send-FogWolTask [-computername <String>] [-ProgressAction <ActionPreference>] [<CommonParameters>]
+Send-FogWolTask [-computername <String>] [-TaskRequest <FogTaskRequest>] [-ProgressAction <ActionPreference>]
+ [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -61,7 +63,7 @@ Aliases:
 Required: False
 Position: Named
 Default value: None
-Accept pipeline input: False
+Accept pipeline input: True (ByPropertyName, ByValue)
 Accept wildcard characters: False
 ```
 
@@ -71,6 +73,25 @@ The name of the computer to get the fog host of
 ```yaml
 Type: String
 Parameter Sets: byname
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -TaskRequest
+A task request body, from New-FogTaskRequest or as a hashtable, used as the
+base for the task this queues.
+Anything it does not set keeps the wake-on-lan
+defaults below.
+An escape hatch for a field this cmdlet does not expose.
+
+```yaml
+Type: FogTaskRequest
+Parameter Sets: (All)
 Aliases:
 
 Required: False

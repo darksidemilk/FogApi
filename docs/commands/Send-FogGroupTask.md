@@ -15,13 +15,15 @@ Queues a task against every host in a fog group at once
 ### byObj
 ```
 Send-FogGroupTask [-groupObj <Object>] [-taskTypeID <Object>] [-StartAtTime <DateTime>] [-debugMode] [-NoWol]
- [-shutdown] [-NoSnapins] [-bypassbitlocker] [-ProgressAction <ActionPreference>] [<CommonParameters>]
+ [-shutdown] [-NoSnapins] [-bypassbitlocker] [-TaskRequest <FogTaskRequest>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### byId
 ```
 Send-FogGroupTask -groupID <Object> [-taskTypeID <Object>] [-StartAtTime <DateTime>] [-debugMode] [-NoWol]
- [-shutdown] [-NoSnapins] [-bypassbitlocker] [-ProgressAction <ActionPreference>] [<CommonParameters>]
+ [-shutdown] [-NoSnapins] [-bypassbitlocker] [-TaskRequest <FogTaskRequest>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -193,6 +195,26 @@ Aliases:
 Required: False
 Position: Named
 Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -TaskRequest
+A task request body, from New-FogTaskRequest or as a hashtable, used as the
+base for the task this queues.
+Any field it sets wins over the switches
+below; anything it leaves unset keeps this cmdlet's own default.
+An escape
+hatch for a field this cmdlet does not expose, such as -sessionjoin.
+
+```yaml
+Type: FogTaskRequest
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```

@@ -28,7 +28,10 @@ Get-LastImageTime [-fogHost <Object>] [-currentHost] [-ProgressAction <ActionPre
 ```
 
 ## DESCRIPTION
-Searches the imaging log for the hostid and returns the last entries start time and image used in a descriptive string
+Returns the most recent imaging entry's created time and image name in a descriptive string.
+imagingLog was retired in FOG 1.6 (ADR 0022); taskLog carries the image name now, so this reads
+taskLog, asks the server for that host's rows only, and keeps the ones that name an image.
+Requires a FOG 1.6 server.
 
 ## EXAMPLES
 
@@ -40,39 +43,39 @@ Get-LastImageTime
 Will prompt you to scan/type in a serialnumber (i.e.
 via barcode).
 Lets say you scan/input 12345678, if that serialnumber belong to a host named "test" it would display a string like this
-"Serial number 12345678 belongs to host test, it was last imaged at 2022-08-18 12:19:38 with the image Win-10-21H2"
-And return the full object of the host's imaging log
+"Serial number 12345678 belongs to host test, it was last imaged at 2026-08-18 12:19:38 with the image Win-10-21H2"
+And return the full taskLog row for that imaging event
 
 ### EXAMPLE 2
 ```
 Get-LastImageTime -currentHost
 ```
 
-Will get the current computer in fog and return the last image log object.
+Will get the current computer in fog and return its most recent imaging taskLog row.
 Will also output a descriptive string, i.e.
 if the hostname is test-pc
-hostname is test-pc, it was last imaged at 2022-08-18 12:19:38 with the image Win-10-21H2
+hostname is test-pc, it was last imaged at 2026-08-18 12:19:38 with the image Win-10-21H2
 
 ### EXAMPLE 3
 ```
 Get-LastImageTime -hostID 42
 ```
 
-Will get the foghost with the id 42 and return the last entry in its image log
+Will get the foghost with the id 42 and return the last imaging entry in its task log
 
 Expected output:
-{ "hostid": 42, "image": "Windows 10" }
+{ "id": 1, "hostID": 42, "hostName": "MeowMachine", "taskTypeName": "Deploy", "imageName": "Win-10-21H2", "createdTime": "2026-08-18 12:19:38" }
 
 ### EXAMPLE 4
 ```
 Get-LastImageTime -fogHost (Get-FogHost -hostID 42)
 ```
 
-Will put the last image history log for the given host object.
+Will put the last imaging history entry for the given host object.
 That result's properties can then be used in other operations
 
 Expected output:
-{ "hostid": 42, "image": "Windows 10" }
+{ "id": 1, "hostID": 42, "hostName": "MeowMachine", "taskTypeName": "Deploy", "imageName": "Win-10-21H2", "createdTime": "2026-08-18 12:19:38" }
 
 ## PARAMETERS
 
