@@ -13,6 +13,8 @@
 #
 
 BeforeAll {
+    # Another test file can leave a second copy loaded, and Mock refuses to pick one.
+    Get-Module FogApi | Remove-Module -Force
     Import-Module (Join-Path $PSScriptRoot '..' 'FogApi' 'FogApi.psd1') -Force
 }
 
@@ -101,8 +103,9 @@ Describe 'Get-FogHost lookup by mac and uuid' {
             Mock -ModuleName FogApi Get-FogHosts { @([PSCustomObject]@{ id = 42; name = 'MeowMachine' }) }
             Mock -ModuleName FogApi Invoke-FogApi {
                 switch -regex ($uriPath) {
-                    '/list/' { throw 'Response status code does not indicate success: 404 (Not Found).' }
-                    '^macaddressassociation$' {
+                    '/list/[^?]' { throw 'Response status code does not indicate success: 404 (Not Found).' }
+                    # The whole table, unpaged (master) or paged (dev).
+                    '^macaddressassociation(/list)?(\?.*)?$' {
                         [PSCustomObject]@{ data = @([PSCustomObject]@{ hostID = '42'; mac = '00:11:22:33:44:55' }) }
                     }
                     '^host/(\d+)$' { [PSCustomObject]@{ id = $Matches[1]; ADOU = '' } }
