@@ -103,7 +103,6 @@ function Get-FogScheduledTask {
     #>
 
     [CmdletBinding(DefaultParameterSetName='all')]
-    [Alias('Get-FogScheduledTasks')]
     param (
         [Parameter(ParameterSetName='byId',Mandatory=$true,Position=0,ValueFromPipeline=$true,ValueFromPipelineByPropertyName=$true)]
         [Alias('IDofObject')]

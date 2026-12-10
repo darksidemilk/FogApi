@@ -619,6 +619,16 @@ $generatedNameSet = @{}
 foreach ($fn in $generated) {
     if ($fn.status -in @('generate', 'replaces-thin-wrapper')) { $generatedNameSet[$fn.functionName] = $true }
 }
+# The same holds for a hand-written function or a thin wrapper. Both must exist
+# as files in Public (checked above), so an alias with that name always collides
+# with a real function. Nine such pairs reached dev: Get-FogImage claimed
+# Get-FogImages while the hand-written Get-FogImages was still exported. The
+# alias wins at call time, so Set-FogSetting ran Update-FogSetting and refused
+# its own -settingName, and PlatyPS stopped the release build because
+# Get-Command returned two commands for one name. Which of each pair should
+# survive is recorded in docs/adr/0001-thin-wrappers-and-generated-cmdlets.md.
+foreach ($name in $handWritten.Keys) { $generatedNameSet[$name] = $true }
+foreach ($name in $thinWrappers.Keys) { $generatedNameSet[$name] = $true }
 foreach ($fn in $generated) {
     if (-not $fn.aliases -or $fn.aliases.Count -eq 0) { continue }
     $kept = @()

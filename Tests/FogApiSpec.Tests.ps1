@@ -21,6 +21,15 @@ BeforeDiscovery {
     $script:SpecRoot = Join-Path $script:RepoRoot 'spec'
     $script:SpecFile = Join-Path $script:SpecRoot 'fog-api-spec.json'
     $script:HasSpec = Test-Path -LiteralPath $script:SpecFile
+    # The generated cmdlets can be held back from a release (removed from
+    # Public) while the spec and emitter stay. The tests that compare emitted
+    # files with Public only mean something while those files are present.
+    $script:HasGenerated = $false
+    if ($script:HasSpec) {
+        $spec = Get-Content -LiteralPath $script:SpecFile -Raw | ConvertFrom-Json
+        $publicDir = Join-Path (Join-Path $script:RepoRoot 'FogApi') 'Public'
+        $script:HasGenerated = [bool](@($spec.functions | Where-Object { $_.status -eq 'generate' -and (Test-Path -LiteralPath (Join-Path $publicDir "$($_.functionName).ps1")) }).Count)
+    }
 }
 
 Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
@@ -87,7 +96,7 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
         }
     }
 
-    Context 'the emitted files' {
+    Context 'the emitted files' -Skip:(-not $script:HasGenerated) {
         It 'match what the emitter produces right now' {
             & (Join-Path $script:SpecRoot 'tools/New-FogApiFunctionFile.ps1') -Class printer -OutDir $script:Scratch | Out-Null
             $emitted = @(Get-ChildItem -LiteralPath $script:Scratch -Filter '*.ps1')
@@ -111,7 +120,7 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
         }
     }
 
-    Context 'parameter aliases' {
+    Context 'parameter aliases' -Skip:(-not $script:HasGenerated) {
         It 'renders every declared alias onto the parameter it names' {
             # Declared in the overlay rather than in the emitted file, because
             # the emitter overwrites what it emits -- an alias added to a
@@ -161,5 +170,20 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
             { & (Join-Path $script:RepoRoot 'update-sourcemanifest.ps1') -Check } |
                 Should -Not -Throw -Because 'run ./update-sourcemanifest.ps1 to resync'
         }
+    }
+}
+
+# Not gated on the spec: a hand-written alias can collide as easily as a
+# generated one. An alias with the same name as an exported function wins at
+# call time, so the function can never be called by its own name. It also
+# stops PlatyPS: Get-Command returns two commands for the name, and the
+# 2607.10.x release build failed on Get-FogGroupAssociations for this reason.
+Describe 'exported names' {
+    It 'never exports an alias with the same name as a function' {
+        $manifest = Import-PowerShellDataFile -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'FogApi/FogApi.psd1')
+        $functions = @($manifest.FunctionsToExport)
+        $functions.Count | Should -BeGreaterThan 0 -Because 'the check is worthless if it compared nothing'
+        $clashes = @($manifest.AliasesToExport | Where-Object { $_ -in $functions })
+        $clashes | Should -BeNullOrEmpty -Because "each of these names is both an alias and a function: $($clashes -join ', ')"
     }
 }
