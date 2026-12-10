@@ -12,7 +12,7 @@
 RootModule = 'FogApi.psm1'
 
 # Version number of this module.
-ModuleVersion = '2612.11.2'
+ModuleVersion = '2612.11.3'
 
 # Supported PSEditions
 CompatiblePSEditions = 'Desktop', 'Core'
@@ -267,12 +267,11 @@ PrivateData = @{
 
         # ReleaseNotes of this module
         ReleaseNotes = '
-# 2612.11.2
+# 2612.11.3
 
-	Release 2612.11.1: FOG 1.6 fixes, full list paging, generated cmdlets, and UEFI netboot (#84)
+	Release: FOG 1.7 support and type data fix (#88)
 
-Major release. Lists are read in full past FOG 1.6''s 10,000 row cap. Get-FogHost -macAddr/-uuid and Get-LastImageTime work on FOG 1.6, and the module works on Linux and macOS. Task request bodies are built by the FogTaskRequest class. Adds 166 cmdlets generated from FOG 1.6''s OpenAPI document, Get-FogObject -Filter, and one-shot UEFI netboot (Set-WinBootNext). 13 helpers are now public. Breaking: the Get-FogGroup alias is now Get-FogHostGroups (call Get-FogHostGroup). Full details: #82 and #83.
- - publish build for 2612.11.1
+FOG 1.7 support: on FOG 1.7 the -coreObject check used the 1.5 class list, so every class added in 1.6 failed. Every version other than 1.5 now gets the current list, which also gains syncpath and syncpathassociation (new in FOG 1.7.0). Type data is registered again: 2612.11.2 left it out, so hosts showed every property and had no ToString, Refresh/Deploy/Cancel or SysUuid. Details: #87.
 
 Full change log history available at https://fogapi.readthedocs.io/en/latest/ReleaseNotes/'
 

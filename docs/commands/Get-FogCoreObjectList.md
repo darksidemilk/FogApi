@@ -21,7 +21,9 @@ GENERATED FILE.
 Do not edit.
 Rebuild with spec/tools/New-FogCoreObjectList.ps1.
 
-The 1.6 list is every route class the server serves, taken from
+Any version that is not 1.5 (1.6, 1.7 and later) gets the current list.
+It is
+every route class the server serves, taken from
 spec/fog-api-spec.json, which is built from the server's own OpenAPI document.
 It used to be typed into Get-DynmicParam and had drifted by seven classes --
 role, rolepermission, roleuserassociation, roleusergroupassociation, usergroup,
@@ -33,6 +35,11 @@ ValidateSet entry breaks callers while adding one never does:
 
   unisearch        Find-FogObject's sentinel for a universal search
   siteassociation  a spelling older callers may already pass
+
+syncpath and syncpathassociation were added by hand for FOG 1.7.0, which routes
+both; it is the first release to.
+The current list is then every class FOG 1.7.0
+routes, plus the kept entries below.
 
 The 1.6 list was last edited by hand (FOG 1.6.1.43, fogproject PR #2208):
 fourteen classes added, including regprofile.
@@ -52,7 +59,15 @@ nothing to generate it from, and a generated one would be a guess.
 Get-FogCoreObjectList -version '1.6.0'
 ```
 
-Returns the 1.6 class names.
+Returns the current class names.
+'1.7.0' and later return the same list.
+
+### EXAMPLE 2
+```
+Get-FogCoreObjectList -version '1.5.10'
+```
+
+Returns the 1.5 class names.
 
 ## PARAMETERS
 
