@@ -71,15 +71,22 @@ jobs:
             "Building docs, module, and incrementing version..." | out-host;
             .\build.ps1 -releasenote "$($releaseNote | out-string)"
             $version = (Test-ModuleManifest .\FogApi\FogApi.psd1).version
-            "Pushing Changes from publish" | out-host;
+            # The version bump, docs and release notes go to dev, not master. The
+            # master ruleset requires the enforce-dev-to-master check on every push,
+            # so a push from this job is always rejected. The commit sits directly on
+            # the merge commit that started this run, so dev fast-forwards to it, and
+            # the next dev to master merge carries it into master. If dev has moved
+            # since that merge, the push is rejected and nothing is published.
+            "Pushing changes from publish to dev" | out-host;
             git add -A
             git commit -m "$($releaseNote | out-string) - publish build for $version"
-            git push
-            if ($LASTEXITCODE -ne 0) { throw "git push failed - version bump and release notes were not committed to master. Aborting before publishing to avoid a mismatch between what's published and what's in the repo." }
+            git push origin HEAD:dev
+            if ($LASTEXITCODE -ne 0) { throw "git push to dev failed - version bump and release notes were not committed. Aborting before publishing to avoid a mismatch between what's published and what's in the repo." }
+            $releaseCommit = (git rev-parse HEAD)
             "Publishing module to gallery..." | out-host;
             Publish-PSResource -apikey $env:GalKey -Path .\_module_build\FogApi -Repository PSGallery;
             "Creating Github Release..." | out-host;
-            gh release create $version --latest --generate-notes --target master
+            gh release create $version --latest --generate-notes --target $releaseCommit
             
             "Adding link to release notes doc page in release..." | out-host;
             $notes = (gh release view $version --json body | convertfrom-json).body
