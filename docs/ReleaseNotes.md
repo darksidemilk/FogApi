@@ -2,6 +2,13 @@
 
 ## 11.x
 
+### 2612.11.3
+
+	Release: FOG 1.7 support and type data fix (#88)
+
+FOG 1.7 support: on FOG 1.7 the -coreObject check used the 1.5 class list, so every class added in 1.6 failed. Every version other than 1.5 now gets the current list, which also gains syncpath and syncpathassociation (new in FOG 1.7.0). Type data is registered again: 2612.11.2 left it out, so hosts showed every property and had no ToString, Refresh/Deploy/Cancel or SysUuid. Details: #87.
+see https://fogapi.readthedocs.io/en/latest/ReleaseNotes/ for full historical change log
+
 ### 2612.11.2
 
 	Release 2612.11.1: FOG 1.6 fixes, full list paging, generated cmdlets, and UEFI netboot (#84)
@@ -731,5 +738,6 @@ see https://fogapi.readthedocs.io/en/latest/ReleaseNotes/ for full historical ch
     - Fixed Approve-FogPendingMac so it makes a given mac not pending instead of keeping it pending
     - Fixed Get-PendingMacsForHost so it uses less pipeline and more separate commands that was causing it to return all pending macs in some cases, rather than just for a given host
     - Added hostID param to get-foghost so you can get a host from the internal hostID if you already have that
+
 
 

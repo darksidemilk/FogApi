@@ -5042,9 +5042,10 @@
     </command:details>
     <maml:description>
       <maml:para>GENERATED FILE. Do not edit. Rebuild with spec/tools/New-FogCoreObjectList.ps1.</maml:para>
-      <maml:para>The 1.6 list is every route class the server serves, taken from spec/fog-api-spec.json, which is built from the server's own OpenAPI document. It used to be typed into Get-DynmicParam and had drifted by seven classes -- role, rolepermission, roleuserassociation, roleusergroupassociation, usergroup, usergroupmember and filedeletequeue -- which made every L1 call for those fail during parameter binding rather than at the server.</maml:para>
+      <maml:para>Any version that is not 1.5 (1.6, 1.7 and later) gets the current list. It is every route class the server serves, taken from spec/fog-api-spec.json, which is built from the server's own OpenAPI document. It used to be typed into Get-DynmicParam and had drifted by seven classes -- role, rolepermission, roleuserassociation, roleusergroupassociation, usergroup, usergroupmember and filedeletequeue -- which made every L1 call for those fail during parameter binding rather than at the server.</maml:para>
       <maml:para>Two entries are not route classes and are kept deliberately, because removing a ValidateSet entry breaks callers while adding one never does:</maml:para>
       <maml:para>  unisearch        Find-FogObject's sentinel for a universal search   siteassociation  a spelling older callers may already pass</maml:para>
+      <maml:para>syncpath and syncpathassociation were added by hand for FOG 1.7.0, which routes both; it is the first release to. The current list is then every class FOG 1.7.0 routes, plus the kept entries below.</maml:para>
       <maml:para>The 1.6 list was last edited by hand (FOG 1.6.1.43, fogproject PR #2208): fourteen classes added, including regprofile. The generator could not run against that FOG: dump-openapi.php still expects lib/fog, and the server's operationIds are now Class_Action, which Build-FogApiSpec.ps1 does not parse. hostscreensetting is kept although the server no longer routes it, because Get-FogHostScreenSetting still ships; a regeneration would drop both.</maml:para>
       <maml:para>The 1.5 list is hand-maintained: that line ships no schema manifest, so there is nothing to generate it from, and a generated one would be a guess.</maml:para>
     </maml:description>
@@ -5115,7 +5116,14 @@
         <maml:title>-------------------------- EXAMPLE 1 --------------------------</maml:title>
         <dev:code>Get-FogCoreObjectList -version '1.6.0'</dev:code>
         <dev:remarks>
-          <maml:para>Returns the 1.6 class names.</maml:para>
+          <maml:para>Returns the current class names. '1.7.0' and later return the same list.</maml:para>
+        </dev:remarks>
+      </command:example>
+      <command:example>
+        <maml:title>-------------------------- EXAMPLE 2 --------------------------</maml:title>
+        <dev:code>Get-FogCoreObjectList -version '1.5.10'</dev:code>
+        <dev:remarks>
+          <maml:para>Returns the 1.5 class names.</maml:para>
         </dev:remarks>
       </command:example>
     </command:examples>
