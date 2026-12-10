@@ -2,6 +2,14 @@
 
 ## 11.x
 
+### 2612.11.2
+
+	Release 2612.11.1: FOG 1.6 fixes, full list paging, generated cmdlets, and UEFI netboot (#84)
+
+Major release. Lists are read in full past FOG 1.6's 10,000 row cap. Get-FogHost -macAddr/-uuid and Get-LastImageTime work on FOG 1.6, and the module works on Linux and macOS. Task request bodies are built by the FogTaskRequest class. Adds 166 cmdlets generated from FOG 1.6's OpenAPI document, Get-FogObject -Filter, and one-shot UEFI netboot (Set-WinBootNext). 13 helpers are now public. Breaking: the Get-FogGroup alias is now Get-FogHostGroups (call Get-FogHostGroup). Full details: #82 and #83.
+ - publish build for 2612.11.1
+see https://fogapi.readthedocs.io/en/latest/ReleaseNotes/ for full historical change log
+
 ### 2612.11.1
 
 	Release 2612.11.1: FOG 1.6 fixes, full list paging, generated cmdlets, and UEFI netboot (#84)
@@ -723,4 +731,5 @@ see https://fogapi.readthedocs.io/en/latest/ReleaseNotes/ for full historical ch
     - Fixed Approve-FogPendingMac so it makes a given mac not pending instead of keeping it pending
     - Fixed Get-PendingMacsForHost so it uses less pipeline and more separate commands that was causing it to return all pending macs in some cases, rather than just for a given host
     - Added hostID param to get-foghost so you can get a host from the internal hostID if you already have that
+
 
