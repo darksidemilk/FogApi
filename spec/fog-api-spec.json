@@ -130,10 +130,10 @@
       "status": "replaces-thin-wrapper",
       "blockedBy": null,
       "replaces": "Get-FogGroups",
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Get-FogGroups"
       ],
-      "suppressedAliases": [],
       "verb": "Get",
       "noun": "FogGroup",
       "operationId": "indivGroup",
@@ -302,10 +302,10 @@
       "status": "replaces-thin-wrapper",
       "blockedBy": null,
       "replaces": "Get-FogGroupAssociations",
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Get-FogGroupAssociations"
       ],
-      "suppressedAliases": [],
       "verb": "Get",
       "noun": "FogGroupAssociation",
       "operationId": "indivGroupassociation",
@@ -458,10 +458,10 @@
       "status": "skipped-name-taken",
       "blockedBy": null,
       "replaces": null,
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Get-FogHosts"
       ],
-      "suppressedAliases": [],
       "verb": "Get",
       "noun": "FogHost",
       "operationId": "indivHost",
@@ -686,10 +686,10 @@
       "status": "replaces-thin-wrapper",
       "blockedBy": null,
       "replaces": "Get-FogImages",
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Get-FogImages"
       ],
-      "suppressedAliases": [],
       "verb": "Get",
       "noun": "FogImage",
       "operationId": "indivImage",
@@ -1098,10 +1098,10 @@
       "status": "replaces-thin-wrapper",
       "blockedBy": null,
       "replaces": "Get-FogMacAddresses",
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Get-FogMacAddresses"
       ],
-      "suppressedAliases": [],
       "verb": "Get",
       "noun": "FogMacAddressAssociation",
       "operationId": "indivMacaddressassociation",
@@ -1174,10 +1174,10 @@
       "status": "replaces-thin-wrapper",
       "blockedBy": null,
       "replaces": "Get-FogModules",
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Get-FogModules"
       ],
-      "suppressedAliases": [],
       "verb": "Get",
       "noun": "FogModule",
       "operationId": "indivModule",
@@ -2634,10 +2634,10 @@
       "status": "generate",
       "blockedBy": null,
       "replaces": null,
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Get-FogScheduledTasks"
       ],
-      "suppressedAliases": [],
       "verb": "Get",
       "noun": "FogScheduledTask",
       "operationId": "indivScheduledtask",
@@ -2830,10 +2830,10 @@
       "status": "replaces-thin-wrapper",
       "blockedBy": null,
       "replaces": "Get-FogSettings",
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Get-FogSettings"
       ],
-      "suppressedAliases": [],
       "verb": "Get",
       "noun": "FogSetting",
       "operationId": "indivSetting",
@@ -2882,10 +2882,10 @@
       "status": "replaces-thin-wrapper",
       "blockedBy": null,
       "replaces": "Set-FogSetting",
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Set-FogSetting"
       ],
-      "suppressedAliases": [],
       "verb": "Update",
       "noun": "FogSetting",
       "operationId": "updateSetting",
@@ -3082,10 +3082,10 @@
       "status": "replaces-thin-wrapper",
       "blockedBy": null,
       "replaces": "Get-FogSnapins",
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Get-FogSnapins"
       ],
-      "suppressedAliases": [],
       "verb": "Get",
       "noun": "FogSnapin",
       "operationId": "indivSnapin",
@@ -3206,10 +3206,10 @@
       "status": "replaces-thin-wrapper",
       "blockedBy": null,
       "replaces": "Get-FogSnapinAssociations",
-      "aliases": [
+      "aliases": [],
+      "suppressedAliases": [
         "Get-FogSnapinAssociations"
       ],
-      "suppressedAliases": [],
       "verb": "Get",
       "noun": "FogSnapinAssociation",
       "operationId": "indivSnapinassociation",

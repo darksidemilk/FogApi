@@ -87,7 +87,6 @@ function Get-FogMacAddressAssociation {
     #>
 
     [CmdletBinding(DefaultParameterSetName='all')]
-    [Alias('Get-FogMacAddresses')]
     param (
         [Parameter(ParameterSetName='byId',Mandatory=$true,Position=0,ValueFromPipeline=$true,ValueFromPipelineByPropertyName=$true)]
         [Alias('IDofObject')]

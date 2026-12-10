@@ -163,3 +163,18 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
         }
     }
 }
+
+# Not gated on the spec: a hand-written alias can collide as easily as a
+# generated one. An alias with the same name as an exported function wins at
+# call time, so the function can never be called by its own name. It also
+# stops PlatyPS: Get-Command returns two commands for the name, and the
+# 2607.10.x release build failed on Get-FogGroupAssociations for this reason.
+Describe 'exported names' {
+    It 'never exports an alias with the same name as a function' {
+        $manifest = Import-PowerShellDataFile -LiteralPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'FogApi/FogApi.psd1')
+        $functions = @($manifest.FunctionsToExport)
+        $functions.Count | Should -BeGreaterThan 0 -Because 'the check is worthless if it compared nothing'
+        $clashes = @($manifest.AliasesToExport | Where-Object { $_ -in $functions })
+        $clashes | Should -BeNullOrEmpty -Because "each of these names is both an alias and a function: $($clashes -join ', ')"
+    }
+}
