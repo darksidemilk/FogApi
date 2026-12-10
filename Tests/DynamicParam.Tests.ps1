@@ -95,3 +95,31 @@ than $type, which is always null there unless the caller named it
         }
     }
 }
+
+# Get-FogCoreObjectList feeds the -coreObject ValidateSet. It matched '1.6*'
+# for the current list, so FOG 1.7 fell through to the 1.5 list: every class
+# added in 1.6 (site, role, usergroup, regprofile and more) failed parameter
+# binding, and the retired imaginglog was accepted and then 404ed.
+Describe 'Get-FogCoreObjectList by version' {
+
+    BeforeAll {
+        Get-Module FogApi | Remove-Module -Force
+        Import-Module (Join-Path $PSScriptRoot '..' 'FogApi' 'FogApi.psd1') -Force
+        $script:Current = @(Get-FogCoreObjectList -version '1.6.1.43')
+        $script:Old = @(Get-FogCoreObjectList -version '1.5.10')
+    }
+
+    It 'gives 1.5 a different list from the current one' {
+        $script:Old | Should -Contain 'imaginglog'
+        $script:Current | Should -Not -Contain 'imaginglog'
+        $script:Current | Should -Contain 'site'
+    }
+
+    It 'gives <_> the current list, not the 1.5 one' -ForEach @('1.7.0', '1.7.1.12', '1.8.0', '2.0.0') {
+        @(Get-FogCoreObjectList -version $_) | Should -Be $script:Current
+    }
+
+    It 'still gives every 1.5 point release the 1.5 list' -ForEach @('1.5.0', '1.5.9', '1.5.10.1636') {
+        @(Get-FogCoreObjectList -version $_) | Should -Be $script:Old
+    }
+}
