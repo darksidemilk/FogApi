@@ -26,10 +26,10 @@ Gets the current Scheduled tasks and expands them into an object
 Get-FogScheduledTasks
 ```
 
-This will list any scheduled tasks and their properties
+This will list any active scheduled tasks and their properties
 
 Expected output:
-\[\]
+\[ { "id": 1, "name": "ExampleScheduledtask", "hostID": 1 } \]
 
 ### EXAMPLE 2
 ```

@@ -20,7 +20,7 @@ Get-FogHost [-uuid <String>] [-hostName <String>] [-macAddr <String>] [-Progress
 
 ### byID
 ```
-Get-FogHost -hostID <String> [-ProgressAction <ActionPreference>] [<CommonParameters>]
+Get-FogHost [-hostID] <String> [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### serialNumber
@@ -117,22 +117,25 @@ Accept wildcard characters: False
 ```
 
 ### -hostID
-{{ Fill hostID Description }}
+the id of the host.
+Accepts an id or an object with an id property, and binds
+from the pipeline, so a host from one cmdlet flows into another:
+Get-FogHosts | Where-Object name -like 'lab-*' | Get-FogHost
 
 ```yaml
 Type: String
 Parameter Sets: byID
-Aliases:
+Aliases: id, IDofObject
 
 Required: True
-Position: Named
+Position: 1
 Default value: None
-Accept pipeline input: False
+Accept pipeline input: True (ByPropertyName, ByValue)
 Accept wildcard characters: False
 ```
 
 ### -serialNumber
-{{ Fill serialNumber Description }}
+a serial number from the host's FOG inventory - system, motherboard or case
 
 ```yaml
 Type: String

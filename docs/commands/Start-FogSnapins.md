@@ -14,14 +14,14 @@ Starts all associated snapins of a host
 
 ### byObj
 ```
-Start-FogSnapins [-fogHost <Object>] [-taskTypeid <Object>] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+Start-FogSnapins [-fogHost <Object>] [-taskTypeid <Object>] [-TaskRequest <FogTaskRequest>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### byid
 ```
-Start-FogSnapins [-hostid <Object>] [-taskTypeid <Object>] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+Start-FogSnapins [-hostid <Object>] [-taskTypeid <Object>] [-TaskRequest <FogTaskRequest>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -100,6 +100,26 @@ Aliases:
 Required: False
 Position: Named
 Default value: 12
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -TaskRequest
+A task request body, from New-FogTaskRequest or as a hashtable, used as the
+base for the task this queues.
+This cmdlet still sets deploySnapins itself;
+anything else the request carries is sent as given.
+An escape hatch for a
+field this cmdlet does not expose.
+
+```yaml
+Type: FogTaskRequest
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```

@@ -14,26 +14,26 @@ Starts or schedules a capture task on a given host
 
 ### now (Default)
 ```
-Receive-FogImage [-hostId <Object>] [-debugMode] [-NoWol] [-shutdown] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+Receive-FogImage [-hostId <Object>] [-debugMode] [-NoWol] [-shutdown] [-TaskRequest <FogTaskRequest>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### schedule
 ```
 Receive-FogImage [-hostId <Object>] [-StartAtTime <DateTime>] [-debugMode] [-NoWol] [-shutdown]
- [-ProgressAction <ActionPreference>] [<CommonParameters>]
+ [-TaskRequest <FogTaskRequest>] [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### schedule-byhost
 ```
 Receive-FogImage [-fogHost <Object>] [-StartAtTime <DateTime>] [-debugMode] [-NoWol] [-shutdown]
- [-ProgressAction <ActionPreference>] [<CommonParameters>]
+ [-TaskRequest <FogTaskRequest>] [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ### now-byhost
 ```
-Receive-FogImage [-fogHost <Object>] [-debugMode] [-NoWol] [-shutdown] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+Receive-FogImage [-fogHost <Object>] [-debugMode] [-NoWol] [-shutdown] [-TaskRequest <FogTaskRequest>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -162,6 +162,26 @@ Aliases:
 Required: False
 Position: Named
 Default value: False
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -TaskRequest
+A task request body, from New-FogTaskRequest or as a hashtable, used as the
+base for the task this queues.
+Any field it sets wins over the switches
+below; anything it leaves unset keeps this cmdlet's own default.
+An escape
+hatch for a field this cmdlet does not expose, such as -sessionjoin.
+
+```yaml
+Type: FogTaskRequest
+Parameter Sets: (All)
+Aliases:
+
+Required: False
+Position: Named
+Default value: None
 Accept pipeline input: False
 Accept wildcard characters: False
 ```
