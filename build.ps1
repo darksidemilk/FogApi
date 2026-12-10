@@ -230,14 +230,14 @@ New-Item $moduleFile -Force | Out-Null;
 Add-Content -Path $moduleFile -Value "`$PSModuleRoot = `$PSScriptRoot";
 if ((Get-ChildItem "$modulePath\lib").count -gt 0) {
 	Copy-Item "$modulePath\lib" "$buildPth\lib" -Recurse;
-	Add-Content -Path $moduleFile -Value "`$script:lib = `"`$PSModuleRoot\lib`"";
+	Add-Content -Path $moduleFile -Value "`$script:lib = Join-Path `$PSModuleRoot 'lib'";
 }
 if ((Get-ChildItem "$modulePath\bin").count -gt 0) {
 	Copy-Item "$modulePath\bin" "$buildPth\bin" -Recurse;
-	Add-Content -Path $moduleFile -Value "`$script:bin = `"`$PSModuleRoot\bin`"";
+	Add-Content -Path $moduleFile -Value "`$script:bin = Join-Path `$PSModuleRoot 'bin'";
 }
 # Copy-Item "$modulePath\tools" "$buildPth\tools" -Recurse;
-Add-Content -Path $moduleFile -Value "`$script:tools = `"`$PSModuleRoot\tools`"";
+Add-Content -Path $moduleFile -Value "`$script:tools = Join-Path `$PSModuleRoot 'tools'";
 
 
 #Build the psm1 file
@@ -273,6 +273,16 @@ if ($null -ne $PrivateFunctions) {
 	$PrivateFunctions | ForEach-Object {
 		Add-Content -Path $moduleFile -Value (Get-Content $_.FullName);            
 	}
+}
+
+# Import-time calls, emitted last, after every function they call exists. The
+# built psm1 does not run the source psm1's body. This file has its own copy of
+# the assembly in invoke-modulebuild.ps1 and had drifted from it: no release
+# before 2612.11.4 registered the type data, and the lib/bin/tools paths used
+# backslashes, which #64 fixed only in invoke-modulebuild.ps1.
+if ((Test-Path (Join-Path $modulePath 'Public' 'Register-FogTypeData.ps1')) -or
+    (Test-Path (Join-Path $modulePath 'Private' 'Register-FogTypeData.ps1'))) {
+	Add-Content -Path $moduleFile -Value "`nRegister-FogTypeData";
 }
 
 #Update The Manifest
