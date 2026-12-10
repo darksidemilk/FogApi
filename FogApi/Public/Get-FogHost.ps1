@@ -147,6 +147,33 @@ function Get-FogHost {
                 }
             }
         }
+        #FOG 1.6 builds the host list from the web grid's columns, and those carry no
+        #macs and no inventory. So on those servers the list match above can never
+        #find a host by mac or uuid, and -macAddr/-uuid returned $false for hosts that
+        #exist. Older servers do send macs and inventory in the list and are matched
+        #above, so this only runs when that found nothing. It asks the tables that hold
+        #the link - macaddressassociation and inventory - which exist on every version.
+        if (!$found -and !$hostID) {
+            $fallbackIds = [System.Collections.Generic.List[string]]::new();
+            if (-not [string]::IsNullOrWhiteSpace($macAddr)) {
+                $macNorm = ($macAddr -replace '-', ':').ToLower();
+                Find-FogHostIdInTable -class macaddressassociation -field mac -value $macNorm | ForEach-Object {
+                    if ($_ -notin $fallbackIds) { $fallbackIds.Add($_); }
+                }
+            }
+            if (-not [string]::IsNullOrWhiteSpace($uuid) -and $fallbackIds.Count -eq 0) {
+                Find-FogHostIdInTable -class inventory -field sysuuid -value $uuid | ForEach-Object {
+                    if ($_ -notin $fallbackIds) { $fallbackIds.Add($_); }
+                }
+            }
+            if ($fallbackIds.Count -gt 0) {
+                Write-Verbose "Host list had no match, found host id(s) $($fallbackIds -join ',') through the mac/inventory tables";
+                $hostObj = $fallbackIds | ForEach-Object {
+                    Get-FogObject -type object -coreObject host -IDofObject $_
+                } | Where-Object { $null -ne $_ -and $null -ne $_.id };
+                if ($null -ne $hostObj) { $found = $true; }
+            }
+        }
     }
 
     end {
