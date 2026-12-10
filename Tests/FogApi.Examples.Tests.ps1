@@ -50,6 +50,7 @@ BeforeDiscovery {
         'Get-WinBcdPxeID'                   = 'reads the local BCD store'
         'Set-WinToBootToPxe'                = 'writes the local BCD store'
         'Get-FogInventory'                  = 'collects hardware from the local machine'
+    'Get-FogLocalIdentity'              = 'reads the local machine''s uuid, macs and hostname'
         'Set-FogInventory'                  = 'reads the local machine before writing'
         'Get-FogLog'                        = 'reads a local log file'
         # Pure local helpers with no API call.

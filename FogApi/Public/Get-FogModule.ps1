@@ -103,7 +103,6 @@ function Get-FogModule {
     #>
 
     [CmdletBinding(DefaultParameterSetName='all')]
-    [Alias('Get-FogModules')]
     param (
         [Parameter(ParameterSetName='byId',Mandatory=$true,Position=0,ValueFromPipeline=$true,ValueFromPipelineByPropertyName=$true)]
         [Alias('IDofObject')]

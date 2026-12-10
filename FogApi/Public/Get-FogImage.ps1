@@ -103,7 +103,6 @@ function Get-FogImage {
     #>
 
     [CmdletBinding(DefaultParameterSetName='all')]
-    [Alias('Get-FogImages')]
     param (
         [Parameter(ParameterSetName='byId',Mandatory=$true,Position=0,ValueFromPipeline=$true,ValueFromPipelineByPropertyName=$true)]
         [Alias('IDofObject')]

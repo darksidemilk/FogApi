@@ -71,6 +71,8 @@ nav:
   - Testing Validation: TestValidation.md
   - API Coverage: ApiCoverage.md
   - Real-Server Validation History: RealServerValidation.md
+  - Design Decisions:
+    - 'Thin wrappers and generated cmdlets': 'adr/0001-thin-wrappers-and-generated-cmdlets.md'
   - Release Notes: ReleaseNotes.md
   - Commands: 
     - 'Index': 'commands/index.md'
