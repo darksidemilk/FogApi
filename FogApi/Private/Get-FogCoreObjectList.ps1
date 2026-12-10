@@ -19,6 +19,13 @@ ValidateSet entry breaks callers while adding one never does:
   unisearch        Find-FogObject's sentinel for a universal search
   siteassociation  a spelling older callers may already pass
 
+The 1.6 list was last edited by hand (FOG 1.6.1.43, fogproject PR #2208):
+fourteen classes added, including regprofile. The generator could not run
+against that FOG: dump-openapi.php still expects lib/fog, and the server's
+operationIds are now Class_Action, which Build-FogApiSpec.ps1 does not parse.
+hostscreensetting is kept although the server no longer routes it, because
+Get-FogHostScreenSetting still ships; a regeneration would drop both.
+
 The 1.5 list is hand-maintained: that line ships no schema manifest, so there is
 nothing to generate it from, and a generated one would be a guess.
 
@@ -38,15 +45,17 @@ Returns the 1.6 class names.
     process {
         if ($version -like '1.6*') {
             return @(
-            'filedeletequeue', 'group', 'groupassociation', 'history', 'hookevent', 'host',
-            'hostautologout', 'hostscreensetting', 'image', 'imageassociation', 'imagepartitiontype', 'imagetype',
-            'inventory', 'ipxe', 'keysequence', 'macaddressassociation', 'module', 'moduleassociation',
-            'multicastsession', 'multicastsessionassociation', 'nodefailure', 'notifyevent', 'os', 'oui',
-            'plugin', 'powermanagement', 'printer', 'printerassociation', 'pxemenuoptions', 'role',
-            'rolepermission', 'roleuserassociation', 'roleusergroupassociation', 'scheduledtask', 'setting', 'site',
-            'siteassociation', 'snapin', 'snapinassociation', 'snapingroupassociation', 'snapinjob', 'snapintask',
-            'storagegroup', 'storagenode', 'task', 'tasklog', 'taskstate', 'tasktype',
-            'unisearch', 'user', 'usergroup', 'usergroupmember', 'usertracking'
+            'agentwake', 'architecture', 'filedeletequeue', 'group', 'groupassociation', 'groupsoftwareassociation',
+            'history', 'hookevent', 'host', 'hostautologout', 'hostdirectory', 'hostfactstate',
+            'hostnetwork', 'hostprinter', 'hostscreensetting', 'hostsoftware', 'hostspooler', 'hostusersession', 'image',
+            'imageassociation', 'imagepartitiontype', 'imagetype', 'inventory', 'ipxe', 'keysequence',
+            'macaddressassociation', 'module', 'moduleassociation', 'multicastsession', 'multicastsessionassociation', 'nodefailure',
+            'notifyevent', 'os', 'oui', 'plugin', 'powermanagement', 'printer',
+            'printerassociation', 'pxemenuoptions', 'regprofile', 'role', 'rolepermission', 'roleuserassociation',
+            'roleusergroupassociation', 'scheduledtask', 'setting', 'site', 'siteassociation', 'snapin',
+            'snapinassociation', 'snapingroupassociation', 'snapinjob', 'snapintask', 'software', 'softwareassociation',
+            'softwarestatus', 'storagegroup', 'storagenode', 'task', 'tasklog', 'taskstate',
+            'tasktype', 'unisearch', 'user', 'usergroup', 'usergroupmember', 'usertracking'
             )
         }
         return @(
