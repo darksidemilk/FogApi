@@ -21,6 +21,15 @@ BeforeDiscovery {
     $script:SpecRoot = Join-Path $script:RepoRoot 'spec'
     $script:SpecFile = Join-Path $script:SpecRoot 'fog-api-spec.json'
     $script:HasSpec = Test-Path -LiteralPath $script:SpecFile
+    # The generated cmdlets can be held back from a release (removed from
+    # Public) while the spec and emitter stay. The tests that compare emitted
+    # files with Public only mean something while those files are present.
+    $script:HasGenerated = $false
+    if ($script:HasSpec) {
+        $spec = Get-Content -LiteralPath $script:SpecFile -Raw | ConvertFrom-Json
+        $publicDir = Join-Path (Join-Path $script:RepoRoot 'FogApi') 'Public'
+        $script:HasGenerated = [bool](@($spec.functions | Where-Object { $_.status -eq 'generate' -and (Test-Path -LiteralPath (Join-Path $publicDir "$($_.functionName).ps1")) }).Count)
+    }
 }
 
 Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
@@ -87,7 +96,7 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
         }
     }
 
-    Context 'the emitted files' {
+    Context 'the emitted files' -Skip:(-not $script:HasGenerated) {
         It 'match what the emitter produces right now' {
             & (Join-Path $script:SpecRoot 'tools/New-FogApiFunctionFile.ps1') -Class printer -OutDir $script:Scratch | Out-Null
             $emitted = @(Get-ChildItem -LiteralPath $script:Scratch -Filter '*.ps1')
@@ -111,7 +120,7 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
         }
     }
 
-    Context 'parameter aliases' {
+    Context 'parameter aliases' -Skip:(-not $script:HasGenerated) {
         It 'renders every declared alias onto the parameter it names' {
             # Declared in the overlay rather than in the emitted file, because
             # the emitter overwrites what it emits -- an alias added to a

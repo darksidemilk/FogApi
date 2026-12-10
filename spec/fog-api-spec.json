@@ -94,7 +94,7 @@
     "skippedNameTaken": 5,
     "replacesThinWrapper": 10,
     "fixedRoutes": 15,
-    "handWritten": 61
+    "handWritten": 74
   },
   "functions": [
     {
@@ -5012,6 +5012,110 @@
       "category": "utility",
       "platform": "any",
       "targets": []
+    },
+    "Add-FogTypeName": {
+      "category": "utility",
+      "platform": "any",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Stamps FogApi.<Noun> type names on returned objects so the module's type data applies."
+    },
+    "ConvertFrom-WinEfiLoadOption": {
+      "category": "local",
+      "platform": "windows",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Parses a uefi Boot#### load option: description, device path nodes, network/IPv4/IPv6/mac."
+    },
+    "ConvertTo-FogFilterQuery": {
+      "category": "utility",
+      "platform": "any",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Encodes a hashtable as FOG's ?filter= query parameter."
+    },
+    "ConvertTo-FogJsonBody": {
+      "category": "utility",
+      "platform": "any",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Normalises -jsonData (string, hashtable or object) to the JSON string Invoke-FogApi sends."
+    },
+    "Export-FogImageDefinitions": {
+      "category": "workflow",
+      "platform": "any",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Exports image definitions to json files for syncing or migrating."
+    },
+    "Find-FogHostIdInTable": {
+      "category": "utility",
+      "platform": "any",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Host ids from a table by column value, for Get-FogHost -macAddr/-uuid on servers whose host list has no macs or inventory."
+    },
+    "Get-FogCoreObjectList": {
+      "category": "utility",
+      "platform": "any",
+      "targets": [
+        "powershell"
+      ],
+      "note": "The -coreObject class list, generated from the spec."
+    },
+    "Get-FogLocalIdentity": {
+      "category": "local",
+      "platform": "any",
+      "targets": [
+        "powershell"
+      ],
+      "note": "The local machine's uuid, mac addresses and hostname, per platform."
+    },
+    "Get-WinBcdIdFromDescription": {
+      "category": "local",
+      "platform": "windows",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Correlates a firmware boot entry's description with the bcdedit guid for the same entry."
+    },
+    "Get-WinEfiVariable": {
+      "category": "local",
+      "platform": "windows",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Reads a uefi variable through the Win32 firmware api."
+    },
+    "Initialize-WinEfiApi": {
+      "category": "local",
+      "platform": "windows",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Loads the Win32 firmware variable api and enables SeSystemEnvironmentPrivilege."
+    },
+    "Register-FogTypeData": {
+      "category": "utility",
+      "platform": "any",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Registers the module's ETS type data (display sets and methods)."
+    },
+    "Set-WinEfiVariable": {
+      "category": "local",
+      "platform": "windows",
+      "targets": [
+        "powershell"
+      ],
+      "note": "Writes a uefi variable through the Win32 firmware api."
     }
   },
   "thinWrappers": {
