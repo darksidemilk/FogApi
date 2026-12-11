@@ -59,6 +59,54 @@ BeforeAll {
     }
 }
 
+Describe 'Get-FogObject names and ids envelope' {
+
+    BeforeEach {
+        # $script:Answer is what the fake server sends for every non-probe route.
+        Mock -ModuleName FogApi Invoke-FogApi {
+            if ($uriPath -in $script:VersionProbePaths) { return [PSCustomObject]@{ version = '1.6.0' } }
+            return $script:Answer
+        }
+    }
+
+    It 'unwraps a {"data":[...]} names answer to the list' {
+        $script:Answer = '{"data":[{"id":1,"name":"a"},{"id":2,"name":"b"}]}' | ConvertFrom-Json
+        $r = @(Get-FogObject -type object -coreObject setting -subPath names)
+        $r.Count | Should -Be 2
+        $r[1].name | Should -Be 'b'
+    }
+
+    It 'returns a bare names array unchanged' {
+        $script:Answer = @([PSCustomObject]@{ id = 1; name = 'a' }, [PSCustomObject]@{ id = 2; name = 'b' })
+        $r = @(Get-FogObject -type object -coreObject setting -subPath names)
+        $r.Count | Should -Be 2
+        $r[0].name | Should -Be 'a'
+    }
+
+    It 'unwraps a {"data":[...]} ids answer to the list' {
+        $script:Answer = '{"data":[3,4,5]}' | ConvertFrom-Json
+        $r = @(Get-FogObject -type object -coreObject setting -subPath ids)
+        $r | Should -Be @(3, 4, 5)
+    }
+
+    It 'leaves the count answer untouched' {
+        $script:Answer = [PSCustomObject]@{ total = 7 }
+        $r = Get-FogObject -type object -coreObject setting -subPath count
+        $r.total | Should -Be 7
+    }
+
+    It 'lets Get-FogSetting -name resolve against a wrapped names answer' {
+        Mock -ModuleName FogApi Invoke-FogApi {
+            if ($uriPath -in $script:VersionProbePaths) { return [PSCustomObject]@{ version = '1.6.0' } }
+            if ($uriPath -eq 'setting/names') { return ('{"data":[{"id":9,"name":"FOG_WEB_HOST"}]}' | ConvertFrom-Json) }
+            if ($uriPath -eq 'setting/9') { return [PSCustomObject]@{ id = 9; name = 'FOG_WEB_HOST'; value = 'fog.example' } }
+        }
+        $s = Get-FogSetting -name 'FOG_WEB_HOST'
+        $s.id | Should -Be 9
+        $s.value | Should -Be 'fog.example'
+    }
+}
+
 Describe 'Get-FogObject paging' {
 
     Context 'FOG 1.6 multi-page walk' {
