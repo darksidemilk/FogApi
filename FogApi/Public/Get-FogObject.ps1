@@ -215,19 +215,16 @@ function Get-FogObject {
 
         if (!$isListCall -OR $NoAutoPage) {
             $result = Invoke-FogApi @apiInvoke;
-            # The sub-routes are returned exactly as the server sent them.
-            # None of them carries a list envelope to normalise: count answers
-            # {"total":N}, names a bare array of {id,name}, ids a bare array of
-            # integers. Add-FogResultData exists to paper over the 1.5-vs-1.6
-            # LIST envelope difference, and these three do not exist on 1.5 at
-            # all, so there is nothing for it to reconcile and running it would
-            # only wrap a plain array in a shape the caller did not ask for.
+            # The sub-routes skip Add-FogResultData. It exists to paper over
+            # the 1.5-vs-1.6 LIST envelope difference, and these three do not
+            # exist on 1.5 at all. count answers {"total":N}; names and ids are
+            # unwrapped to a bare array below.
             if (!$IDofObject -AND [string]::IsNullOrEmpty($subPath)) {
                 #if the api call wasn't for a specific object, convert the output to use the data property added in fog 1.6
                 $result = Add-FogResultData $result;
             }
-            # FOG 1.6 (since Aug 2026) wraps the names and ids answers as {"data":[...]},
-            # while older 1.6 builds send a bare array. Unwrap so callers always get the
+            # Current FOG 1.6 wraps the names and ids answers as {"data":[...]},
+            # while early 1.6 builds sent a bare array. Unwrap so callers always get the
             # bare list the help text promises. A bare array has no data property, so it
             # passes through unchanged; count is a {"total":N} object and is left alone.
             if ($subPath -in @('names','ids') -AND $null -ne $result -AND $result.PSObject.Properties['data']) {
