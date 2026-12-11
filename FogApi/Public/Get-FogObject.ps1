@@ -43,9 +43,9 @@ function Get-FogObject {
 
     .PARAMETER subPath
     one of the cheap per-class sub-routes: count, names or ids. FOG 1.6 only.
-    These are unpaged and are returned exactly as the server sends them, because none of them
-    carries a list envelope: count answers {"total":N}, names a bare array of id/name pairs,
-    and ids a bare array of integers. names and ids have no LIMIT applied server side at all,
+    These are unpaged. count returns {"total":N}, names a bare array of id/name pairs, and
+    ids a bare array of integers; the server's {"data":[...]} wrapper on names and ids is
+    removed. names and ids have no LIMIT applied server side at all,
     which makes them the cheap way to enumerate a large table when you only need identifiers.
     Cannot be combined with IDofObject - these are routes on the class, not on one object.
     FOG 1.5 does not serve any of them and will answer with an error.
