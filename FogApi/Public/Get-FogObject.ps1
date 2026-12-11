@@ -226,6 +226,13 @@ function Get-FogObject {
                 #if the api call wasn't for a specific object, convert the output to use the data property added in fog 1.6
                 $result = Add-FogResultData $result;
             }
+            # FOG 1.6 (since Aug 2026) wraps the names and ids answers as {"data":[...]},
+            # while older 1.6 builds send a bare array. Unwrap so callers always get the
+            # bare list the help text promises. A bare array has no data property, so it
+            # passes through unchanged; count is a {"total":N} object and is left alone.
+            if ($subPath -in @('names','ids') -AND $null -ne $result -AND $result.PSObject.Properties['data']) {
+                $result = $result.data;
+            }
             return $result;
         }
 
