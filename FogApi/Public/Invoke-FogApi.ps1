@@ -29,7 +29,7 @@ function Invoke-FogApi {
            this value is pulled from the settings.json file
 
         .PARAMETER fogBearerToken
-            Optional. a fog_ API token created in the fog web ui on the API Tokens page (index.php?node=apitokens).
+            Optional. a fog_ API token created in the fog web ui at FOG Configuration > API Tokens (FOG 1.6.0 and newer, index.php?node=about&sub=apitokens; from FOG 1.8.1 also index.php?node=apitokens).
             this value is pulled from the settings.json file and set with Set-FogServerSettings -fogBearerToken
             When it is set, an Authorization: Bearer header is sent and the fog-api-token and fog-user-token headers are not.
             When it is not set, the fog-api-token and fog-user-token headers are sent.

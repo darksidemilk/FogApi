@@ -21,7 +21,7 @@ Copy this token exactly as displayed in the web ui too; like the api token it is
 
 .PARAMETER fogBearerToken
 Optional. A fog_ API token to sign in with instead of the fogApiToken and fogUserToken pair.
-Create one in the fog web ui on the API Tokens page (FOG 1.7.2 and newer; the node is apitokens, index.php?node=apitokens), or with Issue Token on a user's page.
+Create one in the fog web ui at FOG Configuration > API Tokens (FOG 1.6.0 and newer, index.php?node=about&sub=apitokens). From FOG 1.8.1 the page is also at index.php?node=apitokens.
 Copy the token exactly as shown, it starts with fog_ and is only shown once.
 When this is set, Invoke-FogApi sends an Authorization: Bearer header and does not send the fog-api-token and fog-user-token headers.
 When it is not set, the two legacy headers are sent as before.
@@ -74,7 +74,9 @@ This will prompt you for each setting and allow you to paste in the values for e
     process {
         $settingsFile = Get-FogServerSettingsFile;
         $ServerSettings = Get-FogServerSettings;
-        Write-Verbose "Current/old Settings are $($ServerSettings)";
+        # Token values are never written to the verbose stream, only whether each one is set
+        $tokenState = { param($value) if (Test-StringNotNullOrEmpty -str $value) { 'set' } else { 'not set' } };
+        Write-Verbose "Current/old Settings are fogServer $($ServerSettings.fogServer), fogApiToken $(& $tokenState $ServerSettings.fogApiToken), fogUserToken $(& $tokenState $ServerSettings.fogUserToken), fogBearerToken $(& $tokenState $ServerSettings.fogBearerToken)";
         # The bearer token is optional and older settings files do not have it, so it is kept apart from the required settings
         $currentBearerToken = $ServerSettings.fogBearerToken;
         if (Test-StringNotNullOrEmpty -str $fogBearerToken) {
@@ -126,12 +128,12 @@ This will prompt you for each setting and allow you to paste in the values for e
             if ((Test-StringNotNullOrEmpty -str $fogApiToken)) {
                 $ServerSettings.fogApiToken = $fogApiToken;
             } else {
-                Write-Verbose "fogapitoken not given, keeping old value of $($ServerSettings.fogApiToken)";
+                Write-Verbose "fogapitoken not given, keeping old value, it is $(& $tokenState $ServerSettings.fogApiToken)";
             }
             if ((Test-StringNotNullOrEmpty -str $fogUserToken)) {
                 $ServerSettings.fogUserToken = $fogUserToken;
             } else {
-                Write-Verbose "fogusertoken not given, keeping old value of $($ServerSettings.fogUserToken)";
+                Write-Verbose "fogusertoken not given, keeping old value, it is $(& $tokenState $ServerSettings.fogUserToken)";
             }
             if ((Test-StringNotNullOrEmpty -str $fogServer)) {
                 $ServerSettings.fogServer = $fogServer;
@@ -152,12 +154,14 @@ This will prompt you for each setting and allow you to paste in the values for e
         
 
         Write-Verbose "making sure all settings are set";
-        if ( ($ServerSettings.fogApiToken -eq $helpTxt.fogApiToken -or $ServerSettings.fogApiToken -match " ") -OR
-            ($ServerSettings.fogUserToken -eq $helpTxt.fogUserToken -or $ServerSettings.fogUserToken -match " ") -OR
+        # A bearer token replaces the legacy pair, so the pair is only required when there is no bearer token
+        $hasBearerToken = Test-StringNotNullOrEmpty -str $ServerSettings.fogBearerToken;
+        if ( (!$hasBearerToken -AND ($ServerSettings.fogApiToken -eq $helpTxt.fogApiToken -or $ServerSettings.fogApiToken -match " ")) -OR
+            (!$hasBearerToken -AND ($ServerSettings.fogUserToken -eq $helpTxt.fogUserToken -or $ServerSettings.fogUserToken -match " ")) -OR
             ($ServerSettings.fogServer -eq $helpTxt.fogServer -or $ServerSettings.fogServer -match " ") -or
             ($ServerSettings.fogBearerToken -match " ") -OR
-            !(Test-StringNotNullOrEmpty -str $ServerSettings.fogApiToken) -OR
-            !(Test-StringNotNullOrEmpty -str $ServerSettings.fogUserToken) -OR
+            (!$hasBearerToken -AND !(Test-StringNotNullOrEmpty -str $ServerSettings.fogApiToken)) -OR
+            (!$hasBearerToken -AND !(Test-StringNotNullOrEmpty -str $ServerSettings.fogUserToken)) -OR
             !(Test-StringNotNullOrEmpty -str $ServerSettings.fogServer)
         ) {
             Write-Host -BackgroundColor Yellow -ForegroundColor Red -Object "a fog setting is either null, still set to its default help text, or contains whitespace, opening the settings file for you to set the settings manually";
