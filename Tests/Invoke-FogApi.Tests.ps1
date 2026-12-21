@@ -84,6 +84,97 @@ Describe 'Invoke-FogApi' {
         }
     }
 
+    Context 'bearer token' {
+        BeforeEach {
+            $script:CapturedHeaders = $null
+            Mock -ModuleName FogApi Invoke-RestMethod {
+                $script:CapturedHeaders = $Headers
+                return [PSCustomObject]@{ ok = $true }
+            }
+        }
+
+        It 'sends an Authorization Bearer header and no legacy headers when a bearer token is set' {
+            Mock -ModuleName FogApi Get-FogServerSettings {
+                [PSCustomObject]@{
+                    fogApiToken    = 'test-api-token'
+                    fogUserToken   = 'test-user-token'
+                    fogServer      = 'https://fog-server'
+                    fogBearerToken = 'fog_testtoken'
+                }
+            }
+
+            Invoke-FogApi -uriPath 'host' -Method Get | Out-Null
+
+            $script:CapturedHeaders['Authorization'] | Should -Be 'Bearer fog_testtoken'
+            $script:CapturedHeaders.ContainsKey('fog-api-token') | Should -BeFalse
+            $script:CapturedHeaders.ContainsKey('fog-user-token') | Should -BeFalse
+        }
+
+        It 'sends the legacy headers unchanged when the bearer token is empty' {
+            Mock -ModuleName FogApi Get-FogServerSettings {
+                [PSCustomObject]@{
+                    fogApiToken    = 'test-api-token'
+                    fogUserToken   = 'test-user-token'
+                    fogServer      = 'fog-server'
+                    fogBearerToken = ''
+                }
+            }
+
+            Invoke-FogApi -uriPath 'host' -Method Get | Out-Null
+
+            $script:CapturedHeaders['fog-api-token'] | Should -Be 'test-api-token'
+            $script:CapturedHeaders['fog-user-token'] | Should -Be 'test-user-token'
+            $script:CapturedHeaders.ContainsKey('Authorization') | Should -BeFalse
+        }
+
+        It 'sends the legacy headers when the settings file has no bearer token setting' {
+            Mock -ModuleName FogApi Get-FogServerSettings {
+                [PSCustomObject]@{
+                    fogApiToken  = 'test-api-token'
+                    fogUserToken = 'test-user-token'
+                    fogServer    = 'fog-server'
+                }
+            }
+
+            Invoke-FogApi -uriPath 'host' -Method Get | Out-Null
+
+            $script:CapturedHeaders['fog-api-token'] | Should -Be 'test-api-token'
+            $script:CapturedHeaders.ContainsKey('Authorization') | Should -BeFalse
+        }
+
+        It 'warns once when a bearer token is sent over plain http' {
+            Mock -ModuleName FogApi Get-FogServerSettings {
+                [PSCustomObject]@{
+                    fogApiToken    = 'test-api-token'
+                    fogUserToken   = 'test-user-token'
+                    fogServer      = 'fog-server'
+                    fogBearerToken = 'fog_testtoken'
+                }
+            }
+
+            Invoke-FogApi -uriPath 'host' -Method Get -WarningVariable warned -WarningAction SilentlyContinue | Out-Null
+
+            @($warned).Count | Should -Be 1
+            "$warned" | Should -Match 'FOG_API_ALLOW_HTTP'
+            $script:CapturedHeaders['Authorization'] | Should -Be 'Bearer fog_testtoken'
+        }
+
+        It 'does not warn when a bearer token is sent over https' {
+            Mock -ModuleName FogApi Get-FogServerSettings {
+                [PSCustomObject]@{
+                    fogApiToken    = 'test-api-token'
+                    fogUserToken   = 'test-user-token'
+                    fogServer      = 'https://fog-server'
+                    fogBearerToken = 'fog_testtoken'
+                }
+            }
+
+            Invoke-FogApi -uriPath 'host' -Method Get -WarningVariable warned -WarningAction SilentlyContinue | Out-Null
+
+            @($warned).Count | Should -Be 0
+        }
+    }
+
     Context 'request body' {
         BeforeEach {
             Mock -ModuleName FogApi Get-FogServerSettings {

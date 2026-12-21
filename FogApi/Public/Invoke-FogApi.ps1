@@ -28,6 +28,14 @@ function Invoke-FogApi {
            a string of your fog user token gotten from the fog web ui in the user section.
            this value is pulled from the settings.json file
 
+        .PARAMETER fogBearerToken
+            Optional. a fog_ API token created in the fog web ui at FOG Configuration > API Tokens (FOG 1.6.0 and newer, index.php?node=about&sub=apitokens; from FOG 1.8.1 also index.php?node=apitokens).
+            this value is pulled from the settings.json file and set with Set-FogServerSettings -fogBearerToken
+            When it is set, an Authorization: Bearer header is sent and the fog-api-token and fog-user-token headers are not.
+            When it is not set, the fog-api-token and fog-user-token headers are sent.
+            FOG 1.9 deprecates those two headers, and a server with FOG_API_REFUSE_LEGACY_AUTH on refuses them.
+            Use https with a bearer token, a warning is written when the server is plain http.
+
         .PARAMETER fogServer
             The hostname or ip address of your fogserver,
             defaults to the default name fog-server
@@ -80,7 +88,9 @@ function Invoke-FogApi {
         [string]$fogApiToken = $serverSettings.fogApiToken;
         [string]$fogUserToken = $serverSettings.fogUserToken;
         [string]$fogServer = $serverSettings.fogServer;
-    
+        # Optional, older settings files do not have it
+        [string]$fogBearerToken = $serverSettings.fogBearerToken;
+
         if ($fogServer -like "http*") {
             $baseUri = "$fogServer/fog";
         } else {
@@ -90,8 +100,16 @@ function Invoke-FogApi {
         # Create headers
         Write-Verbose "Building Headers...";
         $headers = @{};
-        $headers.Add('fog-api-token', $fogApiToken);
-        $headers.Add('fog-user-token', $fogUserToken);
+        if (-not [string]::IsNullOrWhiteSpace($fogBearerToken)) {
+            # A fog_ bearer token authenticates on its own, so the legacy pair is not sent
+            $headers.Add('Authorization', "Bearer $($fogBearerToken.Trim())");
+            if ($baseUri -like "http://*") {
+                Write-Warning "A bearer token is being sent over plain http. It crosses the network in clear text, and a FOG server refuses a bearer token on /fog/api/v1/ over http unless its FOG_API_ALLOW_HTTP setting is on. Use https, i.e. Enable-FogApiHTTPS.";
+            }
+        } else {
+            $headers.Add('fog-api-token', $fogApiToken);
+            $headers.Add('fog-user-token', $fogUserToken);
+        }
     
         # Set the Uri
         Write-Verbose "Building api call URI...";
