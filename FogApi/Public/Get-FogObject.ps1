@@ -43,9 +43,9 @@ function Get-FogObject {
 
     .PARAMETER subPath
     one of the cheap per-class sub-routes: count, names or ids. FOG 1.6 only.
-    These are unpaged and are returned exactly as the server sends them, because none of them
-    carries a list envelope: count answers {"total":N}, names a bare array of id/name pairs,
-    and ids a bare array of integers. names and ids have no LIMIT applied server side at all,
+    These are unpaged. count returns {"total":N}, names a bare array of id/name pairs, and
+    ids a bare array of integers; the server's {"data":[...]} wrapper on names and ids is
+    removed. names and ids have no LIMIT applied server side at all,
     which makes them the cheap way to enumerate a large table when you only need identifiers.
     Cannot be combined with IDofObject - these are routes on the class, not on one object.
     FOG 1.5 does not serve any of them and will answer with an error.
@@ -215,16 +215,20 @@ function Get-FogObject {
 
         if (!$isListCall -OR $NoAutoPage) {
             $result = Invoke-FogApi @apiInvoke;
-            # The sub-routes are returned exactly as the server sent them.
-            # None of them carries a list envelope to normalise: count answers
-            # {"total":N}, names a bare array of {id,name}, ids a bare array of
-            # integers. Add-FogResultData exists to paper over the 1.5-vs-1.6
-            # LIST envelope difference, and these three do not exist on 1.5 at
-            # all, so there is nothing for it to reconcile and running it would
-            # only wrap a plain array in a shape the caller did not ask for.
+            # The sub-routes skip Add-FogResultData. It exists to paper over
+            # the 1.5-vs-1.6 LIST envelope difference, and these three do not
+            # exist on 1.5 at all. count answers {"total":N}; names and ids are
+            # unwrapped to a bare array below.
             if (!$IDofObject -AND [string]::IsNullOrEmpty($subPath)) {
                 #if the api call wasn't for a specific object, convert the output to use the data property added in fog 1.6
                 $result = Add-FogResultData $result;
+            }
+            # Current FOG 1.6 wraps the names and ids answers as {"data":[...]},
+            # while early 1.6 builds sent a bare array. Unwrap so callers always get the
+            # bare list the help text promises. A bare array has no data property, so it
+            # passes through unchanged; count is a {"total":N} object and is left alone.
+            if ($subPath -in @('names','ids') -AND $null -ne $result -AND $result.PSObject.Properties['data']) {
+                $result = $result.data;
             }
             return $result;
         }
