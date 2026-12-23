@@ -132,6 +132,14 @@ $deferredRoutes = @(
         ForEach-Object { $_.Name }
 )
 
+# A command exists when its file is in Public. The spec alone cannot tell: it
+# says 'generate' before and after the emitter runs.
+$publicDir = Join-Path (Join-Path $repoRoot 'FogApi') 'Public'
+function Get-CommandState {
+    param([string]$Name)
+    if (Test-Path -LiteralPath (Join-Path $publicDir "$Name.ps1")) { 'covered' } else { 'planned' }
+}
+
 # operationId -> the function that answers for it
 $answeredBy = @{}
 foreach ($fn in $spec.functions) {
@@ -140,7 +148,7 @@ foreach ($fn in $spec.functions) {
     # list; scoring list as L1-only because it has no record of its own would
     # under-report by one row per class.
     foreach ($merged in @($fn.mergedOperations)) {
-        $mergedState = if ($fn.status -eq 'generate') { 'planned' } else { 'covered' }
+        $mergedState = if ($fn.status -eq 'generate') { Get-CommandState $fn.functionName } else { 'covered' }
         $answeredBy[$merged] = [pscustomobject]@{ name = $fn.functionName; state = $mergedState }
     }
     if ($fn.status -eq 'skipped-name-taken') {
@@ -150,11 +158,11 @@ foreach ($fn in $spec.functions) {
     } elseif ($fn.status -eq 'replaces-thin-wrapper') {
         $answeredBy[$fn.operationId] = [pscustomobject]@{ name = "$($fn.replaces) -> $($fn.functionName)"; state = 'covered' }
     } else {
-        $answeredBy[$fn.operationId] = [pscustomobject]@{ name = $fn.functionName; state = 'planned' }
+        $answeredBy[$fn.operationId] = [pscustomobject]@{ name = $fn.functionName; state = (Get-CommandState $fn.functionName) }
     }
 }
 foreach ($fx in $spec.fixedRoutes) {
-    $state = if ($fx.existing) { 'covered' } else { 'planned' }
+    $state = if ($fx.existing) { 'covered' } else { Get-CommandState $fx.functionName }
     $name = if ($fx.existing -and $fx.existing -ne $fx.functionName) { "$($fx.existing) -> $($fx.functionName)" } else { $fx.functionName }
     $answeredBy[$fx.operationId] = [pscustomobject]@{ name = $name; state = $state }
 }
@@ -218,7 +226,7 @@ $null = $sb.AppendLine()
 $null = $sb.AppendLine('| Key | Meaning |')
 $null = $sb.AppendLine('|---|---|')
 $null = $sb.AppendLine('| `x` | A typed cmdlet exists today. |')
-$null = $sb.AppendLine('| `o` | A typed cmdlet is specified and will be generated. |')
+$null = $sb.AppendLine('| `o` | A typed cmdlet is specified, but FogApi does not have it yet. |')
 $null = $sb.AppendLine('| `f` | Folded: a parameter on another cmdlet rather than a cmdlet of its own. |')
 $null = $sb.AppendLine('| `d` | Deferred: the operation is understood but deliberately not modelled yet. See `folded` in the spec for why. |')
 $null = $sb.AppendLine('| `-` | Reachable only through the generic L1 wrappers. |')
@@ -244,7 +252,7 @@ $null = $sb.AppendLine()
 $null = $sb.AppendLine('| Operation | Method | Path | Cmdlet | State | Note |')
 $null = $sb.AppendLine('|---|---|---|---|---|---|')
 foreach ($fx in ($spec.fixedRoutes | Sort-Object operationId)) {
-    $state = if ($fx.existing) { 'covered' } else { 'specified' }
+    $state = if ($answeredBy[$fx.operationId].state -eq 'covered') { 'covered' } else { 'specified' }
     $existing = if ($fx.existing -and $fx.existing -ne $fx.functionName) { "was ``$($fx.existing)``. " } else { '' }
     $note = ($existing + $(if ($fx.note) { $fx.note } else { '' })).Trim()
     $null = $sb.AppendLine(('| `{0}` | {1} | `{2}` | `{3}` | {4} | {5} |' -f `

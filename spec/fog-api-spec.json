@@ -119,7 +119,7 @@
     "toGenerate": 231,
     "skippedNameTaken": 5,
     "replacesThinWrapper": 10,
-    "fixedRoutes": 15,
+    "fixedRoutes": 18,
     "handWritten": 76
   },
   "functions": [
@@ -8133,6 +8133,42 @@
       "tier": "5",
       "existing": null,
       "note": null,
+      "l1Function": null
+    },
+    {
+      "functionName": "Reset-FogWebhookSecret",
+      "operationId": "Webhook_Rotate",
+      "method": "POST",
+      "path": "/webhook/{id}/rotate",
+      "permission": "webhook.edit",
+      "summary": "Rotate the signing secret of a webhook endpoint",
+      "tier": "5",
+      "existing": null,
+      "note": "Returns the new secret once. The old one works for 24 more hours.",
+      "l1Function": null
+    },
+    {
+      "functionName": "Test-FogWebhook",
+      "operationId": "Webhook_Test",
+      "method": "POST",
+      "path": "/webhook/{id}/test",
+      "permission": "webhook.edit",
+      "summary": "Send a test event to a webhook endpoint",
+      "tier": "5",
+      "existing": null,
+      "note": "Returns the id of the queued delivery.",
+      "l1Function": null
+    },
+    {
+      "functionName": "Send-FogWebhookDelivery",
+      "operationId": "Webhook_Redeliver",
+      "method": "POST",
+      "path": "/webhook/delivery/{id}/redeliver",
+      "permission": "webhook.edit",
+      "summary": "Send a webhook delivery again",
+      "tier": "5",
+      "existing": null,
+      "note": "Takes the id of a delivery, not of a webhook.",
       "l1Function": null
     }
   ],

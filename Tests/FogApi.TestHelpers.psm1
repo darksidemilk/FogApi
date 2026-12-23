@@ -231,6 +231,12 @@ function Get-FogMockResponse {
         '^inventory/new$' {
             if ($Method -eq 'POST') { return $jsonData | ConvertFrom-Json }
         }
+        '^webhook/\d+/rotate$' {
+            if ($Method -eq 'POST') { return [PSCustomObject]@{ id = 1; name = 'ExampleWebhook'; secret = 'the-new-secret' } }
+        }
+        '^webhook/(\d+/test|delivery/\d+/redeliver)$' {
+            if ($Method -eq 'POST') { return [PSCustomObject]@{ id = 12; state = 'pending' } }
+        }
         '^host/search/.+$' {
             if ($Method -eq 'GET') { return Get-Fixture 'hosts.json' }
         }

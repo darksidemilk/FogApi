@@ -9,94 +9,94 @@ Generated from `spec/fog-api-spec.json`, which is itself built from FOG's own Op
 | Key | Meaning |
 |---|---|
 | `x` | A typed cmdlet exists today. |
-| `o` | A typed cmdlet is specified and will be generated. |
+| `o` | A typed cmdlet is specified, but FogApi does not have it yet. |
 | `f` | Folded: a parameter on another cmdlet rather than a cmdlet of its own. |
 | `d` | Deferred: the operation is understood but deliberately not modelled yet. See `folded` in the spec for why. |
 | `-` | Reachable only through the generic L1 wrappers. |
 | (blank) | The server does not serve this operation for this class. |
 
-**Totals:** 25 covered, 287 specified, 225 folded, 70 deferred, 115 L1-only.
+**Totals:** 312 covered, 0 specified, 225 folded, 70 deferred, 115 L1-only.
 
 ## Per-class operations
 
 | Class | Tier | `list` | `indiv` | `create` | `update` | `delete` | `search` | `count` | `names` | `ids` | `join` | `task` | `cancel` | `active` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `agentwake` | 3 | o | o | - | - | - |  | f | f | f | d |  |  |  |
-| `architecture` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `bundle` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `bundleassociation` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `bundleitem` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `filedeletequeue` | 3 | o | o | - | - | - |  | f | f | f | d | - | - | - |
-| `group` | 1 | x | x | o | x | o | o | f | f | f | d | o | o |  |
-| `groupassociation` | 2 | x | x | o | - | o |  | f | f | f | d |  |  |  |
-| `groupbundleassociation` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `groupsoftwareassociation` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `hardwaremanufacturer` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `hardwaremanufactureralias` | 1 | o | o | o | o | o |  | f | f | f | d |  |  |  |
-| `hardwaremodel` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `hardwaremodelbundleassociation` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `hardwaremodelrule` | 1 | o | o | o | o | o |  | f | f | f | d |  |  |  |
-| `history` | 3 | o | o |  |  |  |  | f | f | f |  |  |  |  |
-| `hookevent` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `host` | 1 | x | x | x | o | o | o | f | f | f | d | o | o |  |
-| `hostautologout` | 3 | o | o | - | - | - |  | f | f | f | d |  |  |  |
-| `hostdirectory` | 3 | o | o |  | - | - |  | f | f | f | d |  |  |  |
-| `hostfactstate` | 3 | o | o | - | - | - |  | f | f | f | d |  |  |  |
-| `hostnetwork` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `hostprinter` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `hostsoftware` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `hostspooler` | 3 | o | o | - | - | - |  | f | f | f | d |  |  |  |
-| `hostusersession` | 3 | o | o | - | - | - |  | f | f | f | d |  |  |  |
-| `image` | 1 | x | x | o | o | o | o | f | f | f | d |  |  |  |
-| `imageassociation` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `imagepartitiontype` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `imagetype` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
+| `agentwake` | 3 | x | x | - | - | - |  | f | f | f | d |  |  |  |
+| `architecture` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `bundle` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `bundleassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `bundleitem` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `filedeletequeue` | 3 | x | x | - | - | - |  | f | f | f | d | - | - | - |
+| `group` | 1 | x | x | x | x | x | x | f | f | f | d | x | x |  |
+| `groupassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `groupbundleassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `groupsoftwareassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `hardwaremanufacturer` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `hardwaremanufactureralias` | 1 | x | x | x | x | x |  | f | f | f | d |  |  |  |
+| `hardwaremodel` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `hardwaremodelbundleassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `hardwaremodelrule` | 1 | x | x | x | x | x |  | f | f | f | d |  |  |  |
+| `history` | 3 | x | x |  |  |  |  | f | f | f |  |  |  |  |
+| `hookevent` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `host` | 1 | x | x | x | x | x | x | f | f | f | d | x | x |  |
+| `hostautologout` | 3 | x | x | - | - | - |  | f | f | f | d |  |  |  |
+| `hostdirectory` | 3 | x | x |  | - | - |  | f | f | f | d |  |  |  |
+| `hostfactstate` | 3 | x | x | - | - | - |  | f | f | f | d |  |  |  |
+| `hostnetwork` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `hostprinter` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `hostsoftware` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `hostspooler` | 3 | x | x | - | - | - |  | f | f | f | d |  |  |  |
+| `hostusersession` | 3 | x | x | - | - | - |  | f | f | f | d |  |  |  |
+| `image` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `imageassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `imagepartitiontype` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `imagetype` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
 | `inventory` | 3 | x | x | - | - | - |  | f | f | f | d |  |  |  |
-| `ipxe` | 3 | o | o | - | - | - |  | f | f | f | d |  |  |  |
-| `keysequence` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `macaddressassociation` | 2 | x | x | o | - | o |  | f | f | f | d |  |  |  |
-| `module` | 1 | x | x | o | o | o | o | f | f | f | d |  |  |  |
-| `moduleassociation` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `multicastsession` | 1 | o | o | o | o | o | o | f | f | f | d | o | o | o |
-| `multicastsessionassociation` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `nodefailure` | 3 | o | o | - | - | - |  | f | f | f | d |  |  |  |
-| `notifyevent` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `os` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `oui` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `plugin` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `powermanagement` | 1 | o | o | o | o | o |  | f | f | f | d |  |  | o |
-| `printer` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `printerassociation` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `pxemenuoptions` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `regprofile` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `role` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `rolepermission` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `roleuserassociation` | 2 | o | o | o | - | o | o | f | f | f | d |  |  |  |
-| `roleusergroupassociation` | 2 | o | o | o | - | o | o | f | f | f | d |  |  |  |
-| `scheduledtask` | 1 | o | o | o | o | o | o | f | f | f | d | o | o | o |
-| `setting` | 1 | x | x | o | x | o | x | f | f | f | d |  |  |  |
-| `site` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `snapin` | 1 | x | x | x | o | o | o | f | f | f | d |  |  |  |
-| `snapinassociation` | 2 | x | x | o | - | o |  | f | f | f | d |  |  |  |
-| `snapingroupassociation` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `snapinjob` | 3 | o | o | - | - | - |  | f | f | f | d | - | - | - |
-| `snapintask` | 3 | o | o | - | - | - |  | f | f | f | d | - | - | - |
-| `software` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `softwareassociation` | 2 | o | o | o | - | o |  | f | f | f | d |  |  |  |
-| `softwarestatus` | 3 | o | o | - | - | - |  | f | f | f | d |  |  |  |
-| `storagegroup` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `storagenode` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `syncpath` | 1 | o | o |  |  |  | o | f | f | f |  |  |  |  |
-| `syncpathassociation` | 2 | o | o |  |  |  |  | f | f | f |  |  |  |  |
-| `task` | 1 | o | o |  | o | o | o | f | f | f | d | o | o | o |
-| `tasklog` | 3 | o | o |  |  |  |  | f | f | f |  |  |  |  |
-| `taskstate` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `tasktype` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `user` | 1 | o | o | o | o | o | o | f | f | f | d |  |  |  |
-| `usergroup` | 3 | o | o | - | - | - | o | f | f | f | d |  |  |  |
-| `usergroupmember` | 2 | o | o | o | - | o | o | f | f | f | d |  |  |  |
-| `usertracking` | 3 | o | o |  |  |  |  | f | f | f |  |  |  |  |
-| `webhook` | 1 | o | o | o | o | o |  |  |  |  |  |  |  |  |
+| `ipxe` | 3 | x | x | - | - | - |  | f | f | f | d |  |  |  |
+| `keysequence` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `macaddressassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `module` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `moduleassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `multicastsession` | 1 | x | x | x | x | x | x | f | f | f | d | x | x | x |
+| `multicastsessionassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `nodefailure` | 3 | x | x | - | - | - |  | f | f | f | d |  |  |  |
+| `notifyevent` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `os` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `oui` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `plugin` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `powermanagement` | 1 | x | x | x | x | x |  | f | f | f | d |  |  | x |
+| `printer` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `printerassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `pxemenuoptions` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `regprofile` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `role` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `rolepermission` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `roleuserassociation` | 2 | x | x | x | - | x | x | f | f | f | d |  |  |  |
+| `roleusergroupassociation` | 2 | x | x | x | - | x | x | f | f | f | d |  |  |  |
+| `scheduledtask` | 1 | x | x | x | x | x | x | f | f | f | d | x | x | x |
+| `setting` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `site` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `snapin` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `snapinassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `snapingroupassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `snapinjob` | 3 | x | x | - | - | - |  | f | f | f | d | - | - | - |
+| `snapintask` | 3 | x | x | - | - | - |  | f | f | f | d | - | - | - |
+| `software` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `softwareassociation` | 2 | x | x | x | - | x |  | f | f | f | d |  |  |  |
+| `softwarestatus` | 3 | x | x | - | - | - |  | f | f | f | d |  |  |  |
+| `storagegroup` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `storagenode` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `syncpath` | 1 | x | x |  |  |  | x | f | f | f |  |  |  |  |
+| `syncpathassociation` | 2 | x | x |  |  |  |  | f | f | f |  |  |  |  |
+| `task` | 1 | x | x |  | x | x | x | f | f | f | d | x | x | x |
+| `tasklog` | 3 | x | x |  |  |  |  | f | f | f |  |  |  |  |
+| `taskstate` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `tasktype` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `user` | 1 | x | x | x | x | x | x | f | f | f | d |  |  |  |
+| `usergroup` | 3 | x | x | - | - | - | x | f | f | f | d |  |  |  |
+| `usergroupmember` | 2 | x | x | x | - | x | x | f | f | f | d |  |  |  |
+| `usertracking` | 3 | x | x |  |  |  |  | f | f | f |  |  |  |  |
+| `webhook` | 1 | x | x | x | x | x |  |  |  |  |  |  |  |  |
 
 ## Fixed routes
 
@@ -119,6 +119,9 @@ Endpoints with no class shape, so no L1 representation. These are the only cmdle
 | `System_GetOpenapi` | GET | `/system/openapi` | `Get-FogApiSpec` | specified | Unauthenticated. The runtime half of this whole effort. |
 | `System_GetWhoami` | GET | `/whoami` | `Get-FogCurrentUser` | specified |  |
 | `System_SearchAll` | GET | `/unisearch` | `Find-FogAll` | specified | -Limit is per entity type, not a total, and there is no nextUrl. Must not reuse -First. |
+| `Webhook_Redeliver` | POST | `/webhook/delivery/{id}/redeliver` | `Send-FogWebhookDelivery` | covered | Takes the id of a delivery, not of a webhook. |
+| `Webhook_Rotate` | POST | `/webhook/{id}/rotate` | `Reset-FogWebhookSecret` | covered | Returns the new secret once. The old one works for 24 more hours. |
+| `Webhook_Test` | POST | `/webhook/{id}/test` | `Test-FogWebhook` | covered | Returns the id of the queued delivery. |
 
 ## Hand-written functions
 

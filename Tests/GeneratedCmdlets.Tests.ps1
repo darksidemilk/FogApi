@@ -92,6 +92,44 @@ Describe 'generated cmdlets' {
         $seen | Should -Be @('GET webhook', 'GET webhook/7', 'PUT webhook/7', 'DELETE webhook/7')
     }
 
+    It '<Name> posts to <Path>, by id and from the pipeline' -ForEach @(
+        @{ Name = 'Reset-FogWebhookSecret';  Path = 'webhook/7/rotate';             Impact = 'High' }
+        @{ Name = 'Test-FogWebhook';         Path = 'webhook/7/test';               Impact = 'Medium' }
+        @{ Name = 'Send-FogWebhookDelivery'; Path = 'webhook/delivery/7/redeliver'; Impact = 'Medium' }
+    ) {
+        & $Name -id 7 -WhatIf | Should -BeNullOrEmpty
+        $script:Calls.Count | Should -Be 0
+
+        (& $Name -id 7 -Confirm:$false).id | Should -Be 7
+        [pscustomobject]@{ id = 7 } | & $Name -Confirm:$false | Out-Null
+        $script:Calls.Count | Should -Be 2
+        $script:Calls | ForEach-Object {
+            $_.Method | Should -Be 'POST'
+            $_.Uri | Should -Be "http://fog-server/fog/$Path"
+            $_.Body | Should -BeNullOrEmpty
+        }
+
+        $binding = (Get-Command $Name).ScriptBlock.Attributes | Where-Object { $_ -is [System.Management.Automation.CmdletBindingAttribute] }
+        $binding.ConfirmImpact | Should -Be $Impact
+    }
+
+    It 'returns the new webhook secret, and shows it on no other stream' {
+        InModuleScope FogApi {
+            Mock Invoke-RestMethod {
+                # Invoke-RestMethod shows the answer on the debug stream.
+                Write-Debug 'answer marker-value-7f3a'
+                [pscustomobject]@{ id = 7; secret = 'marker-value-7f3a' }
+            }
+        }
+        $all = @(Reset-FogWebhookSecret -id 7 -Confirm:$false -Verbose -Debug *>&1)
+        $records = @($all | Where-Object { $_ -is [System.Management.Automation.InformationalRecord] })
+        $answer = @($all | Where-Object { $_ -isnot [System.Management.Automation.InformationalRecord] })
+        $answer.Count | Should -Be 1
+        $answer[0].secret | Should -Be $script:Marker
+        $records.Count | Should -BeGreaterThan 0
+        $records | ForEach-Object { "$_" } | Should -Not -Match $script:Marker
+    }
+
     It 'sends a one-item list as a list' {
         New-FogWebhook -url 'https://example.com/' -events 'task.failed' | Out-Null
         ($script:Calls[0].Body | ConvertFrom-Json).events -is [array] | Should -BeTrue
