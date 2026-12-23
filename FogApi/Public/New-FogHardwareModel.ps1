@@ -61,6 +61,9 @@ function New-FogHardwareModel {
             foreach ($key in $settings.Keys) { $payload[$key] = $settings[$key]; }
         }
         if (-not $PSCmdlet.ShouldProcess('hardwaremodel', 'Create')) { return; }
+        # The person said yes. The commands called below inherit -Confirm and
+        # would ask again.
+        $ConfirmPreference = 'None';
         Write-Verbose "creating fog hardwaremodel";
         # Verbose and debug are off below: those streams would show the body.
         return (Add-FogTypeName -InputObject (New-FogObject -type object -coreObject hardwaremodel -jsonData ($payload | ConvertTo-Json -Compress) -Verbose:$false -Debug:$false) -TypeName 'FogApi.Hardwaremodel');

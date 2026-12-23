@@ -35,6 +35,9 @@ function Remove-FogWebhook {
     process {
         $objectId = if ($id -is [System.Management.Automation.PSObject] -and $id.PSObject.Properties.Name -contains 'id') { $id.id } else { $id };
         if (-not $PSCmdlet.ShouldProcess("webhook $objectId", 'Remove')) { return; }
+        # The person said yes. The commands called below inherit -Confirm and
+        # would ask again.
+        $ConfirmPreference = 'None';
         Write-Verbose "removing fog webhook $objectId";
         # This class has no /delete route, which is what Remove-FogObject sends.
         return Invoke-FogApi -uriPath "webhook/$objectId" -Method DELETE;

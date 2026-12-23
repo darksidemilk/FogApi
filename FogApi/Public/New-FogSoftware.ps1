@@ -157,6 +157,9 @@ function New-FogSoftware {
             foreach ($key in $settings.Keys) { $payload[$key] = $settings[$key]; }
         }
         if (-not $PSCmdlet.ShouldProcess('software', 'Create')) { return; }
+        # The person said yes. The commands called below inherit -Confirm and
+        # would ask again.
+        $ConfirmPreference = 'None';
         Write-Verbose "creating fog software";
         # Verbose and debug are off below: those streams would show the body.
         return (Add-FogTypeName -InputObject (New-FogObject -type object -coreObject software -jsonData ($payload | ConvertTo-Json -Compress) -Verbose:$false -Debug:$false) -TypeName 'FogApi.Software');

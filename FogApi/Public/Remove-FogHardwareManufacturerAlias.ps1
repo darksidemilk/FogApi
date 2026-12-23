@@ -35,6 +35,9 @@ function Remove-FogHardwareManufacturerAlias {
     process {
         $objectId = if ($id -is [System.Management.Automation.PSObject] -and $id.PSObject.Properties.Name -contains 'id') { $id.id } else { $id };
         if (-not $PSCmdlet.ShouldProcess("hardwaremanufactureralias $objectId", 'Remove')) { return; }
+        # The person said yes. The commands called below inherit -Confirm and
+        # would ask again.
+        $ConfirmPreference = 'None';
         Write-Verbose "removing fog hardwaremanufactureralias $objectId";
         return Remove-FogObject -type object -coreObject hardwaremanufactureralias -IDofObject $objectId;
     }

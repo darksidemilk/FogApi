@@ -35,6 +35,9 @@ function Remove-FogHardwareModelRule {
     process {
         $objectId = if ($id -is [System.Management.Automation.PSObject] -and $id.PSObject.Properties.Name -contains 'id') { $id.id } else { $id };
         if (-not $PSCmdlet.ShouldProcess("hardwaremodelrule $objectId", 'Remove')) { return; }
+        # The person said yes. The commands called below inherit -Confirm and
+        # would ask again.
+        $ConfirmPreference = 'None';
         Write-Verbose "removing fog hardwaremodelrule $objectId";
         return Remove-FogObject -type object -coreObject hardwaremodelrule -IDofObject $objectId;
     }

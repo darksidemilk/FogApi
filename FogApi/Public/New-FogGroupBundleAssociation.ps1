@@ -59,6 +59,9 @@ function New-FogGroupBundleAssociation {
             foreach ($key in $settings.Keys) { $payload[$key] = $settings[$key]; }
         }
         if (-not $PSCmdlet.ShouldProcess('groupbundleassociation', 'Create')) { return; }
+        # The person said yes. The commands called below inherit -Confirm and
+        # would ask again.
+        $ConfirmPreference = 'None';
         Write-Verbose "creating fog groupbundleassociation";
         # Verbose and debug are off below: those streams would show the body.
         return (Add-FogTypeName -InputObject (New-FogObject -type object -coreObject groupbundleassociation -jsonData ($payload | ConvertTo-Json -Compress) -Verbose:$false -Debug:$false) -TypeName 'FogApi.Groupbundleassociation');

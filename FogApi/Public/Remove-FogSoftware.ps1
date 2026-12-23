@@ -35,6 +35,9 @@ function Remove-FogSoftware {
     process {
         $objectId = if ($id -is [System.Management.Automation.PSObject] -and $id.PSObject.Properties.Name -contains 'id') { $id.id } else { $id };
         if (-not $PSCmdlet.ShouldProcess("software $objectId", 'Remove')) { return; }
+        # The person said yes. The commands called below inherit -Confirm and
+        # would ask again.
+        $ConfirmPreference = 'None';
         Write-Verbose "removing fog software $objectId";
         return Remove-FogObject -type object -coreObject software -IDofObject $objectId;
     }

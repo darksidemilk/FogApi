@@ -35,6 +35,9 @@ function Remove-FogGroupSoftwareAssociation {
     process {
         $objectId = if ($id -is [System.Management.Automation.PSObject] -and $id.PSObject.Properties.Name -contains 'id') { $id.id } else { $id };
         if (-not $PSCmdlet.ShouldProcess("groupsoftwareassociation $objectId", 'Remove')) { return; }
+        # The person said yes. The commands called below inherit -Confirm and
+        # would ask again.
+        $ConfirmPreference = 'None';
         Write-Verbose "removing fog groupsoftwareassociation $objectId";
         return Remove-FogObject -type object -coreObject groupsoftwareassociation -IDofObject $objectId;
     }
