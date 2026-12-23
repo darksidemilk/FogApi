@@ -30,7 +30,7 @@ let the report claim coverage that does not exist, which is the one thing it
 must never do.
 
 Reads spec/fog-api-spec.json, so it reports what the spec actually resolved to
-rather than what anyone intended, and spec/openapi/fog-1.6.json for the
+rather than what anyone intended, and spec/openapi/fog-v1.json for the
 denominator -- which operations the server declares at all. The resolved spec
 alone cannot supply that: it lists what FogApi models, so an operation missing
 from it may be absent upstream or merely un-modelled, and a report that renders
@@ -77,18 +77,42 @@ $spec = Get-Content -LiteralPath $SpecFile -Raw | ConvertFrom-Json
 # history/tasklog no longer declare the write verbs, so assuming every generic
 # route is served would print '-' for 28 operations that answer 501 or an
 # empty envelope.
-$snapshotFile = Join-Path (Join-Path $specRoot 'openapi') 'fog-1.6.json'
+$snapshotFile = Join-Path (Join-Path $specRoot 'openapi') 'fog-v1.json'
 if (-not (Test-Path -LiteralPath $snapshotFile)) {
     throw "Snapshot not found at $snapshotFile."
 }
 $snapshot = Get-Content -LiteralPath $snapshotFile -Raw | ConvertFrom-Json
 $httpMethods = @('get', 'post', 'put', 'patch', 'delete')
+
+# Route name -> the action half of FOG's operationId. A copy of the generic
+# shapes in $actionToRoute in Build-FogApiSpec.ps1, kept here so this script
+# runs on its own. It holds the thirteen routes the matrix scores, so it leaves
+# out classexport and classimport, which the matrix does not count.
+$routeToAction = @{
+    list = 'List'; indiv = 'Get'; create = 'Create'; update = 'Update'; delete = 'Delete'
+    search = 'Search'; count = 'Count'; names = 'ListName'; ids = 'ListId'; join = 'Join'
+    task = 'CreateTask'; cancel = 'CancelTask'; active = 'ListActive'
+}
+
 $servedOps = @{}
+$groupOf = @{}
 foreach ($path in $snapshot.paths.PSObject.Properties) {
     foreach ($method in $path.Value.PSObject.Properties) {
         if ($method.Name -notin $httpMethods) { continue }
         $id = $method.Value.operationId
         if ($id) { $servedOps[$id] = $true }
+        # FOG's operationId is Group_Action, and the group is the PHP short class
+        # name (MACAddressAssociation), not ucfirst of the tag. Learn it from the
+        # document: the group of a generic operation whose lowercase form is the
+        # operation's tag. Only a generic action counts, because a literal route
+        # can spell its group differently (Storagegroup_UploadSnapinFile beside
+        # StorageGroup_List).
+        $tag = @($method.Value.tags)[0]
+        $parts = $id -split '_', 2
+        if ($tag -and $parts.Count -eq 2 -and $parts[0].ToLowerInvariant() -eq $tag -and
+            $routeToAction.ContainsValue($parts[1])) {
+            $groupOf[$tag] = $parts[0]
+        }
     }
 }
 
@@ -153,13 +177,13 @@ foreach ($class in $classes) {
 
     $cells = [ordered]@{}
     foreach ($route in $genericRoutes) {
-        $opId = $route + $class.Substring(0,1).ToUpperInvariant() + $class.Substring(1)
         # Only score routes the server actually serves for this class, and let
         # the snapshot say so rather than guessing per route name. Every
-        # generic operation is named {route}{Class} in FOG's own document, which
-        # is the same id built above; the fixed routes are the only ones that
-        # break the convention and they are scored from $spec.fixedRoutes.
-        $served = $servedOps.ContainsKey($opId)
+        # generic operation is named {Group}_{Action} in FOG's own document,
+        # which is the same id built above; the fixed routes are the only ones
+        # that break the convention and they are scored from $spec.fixedRoutes.
+        $opId = if ($groupOf.ContainsKey($class)) { $groupOf[$class] + '_' + $routeToAction[$route] } else { '' }
+        $served = $opId -ne '' -and $servedOps.ContainsKey($opId)
 
         if (-not $served) { $cells[$route] = ''; continue }
 
