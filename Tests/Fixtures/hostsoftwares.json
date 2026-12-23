@@ -1,0 +1,22 @@
+{
+  "count": 1,
+  "hostsoftwares": [
+    {
+      "id": 1,
+      "hostID": 1,
+      "os": "",
+      "name": "ExampleHostsoftware",
+      "version": "",
+      "publisher": "",
+      "source": "",
+      "arch": "",
+      "installDate": "",
+      "firstSeen": "",
+      "lastSeen": "",
+      "removedAt": "",
+      "mainlink": "",
+      "hostLink": "",
+      "host": ""
+    }
+  ]
+}

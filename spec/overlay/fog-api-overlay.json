@@ -3,7 +3,7 @@
   "$comment": [
     "The half of the spec a server cannot tell us.",
     "",
-    "spec/openapi/fog-1.6.json is FOG's own description of itself: every path, every",
+    "spec/openapi/fog-v1.json is FOG's own description of itself: every path, every",
     "method, every field with its type, length, nullability and required-ness, and the",
     "permission each operation needs. It is authoritative and it is regenerated, never",
     "edited. What it cannot know is what FogApi should call any of it, which operations",
@@ -85,11 +85,27 @@
     "nouns": {
       "$comment": [
         "Route class name to FogApi noun. Only classes whose PascalCase is not simply",
-        "the capitalised route name need an entry; the builder title-cases the rest.",
+        "the capitalized route name need an entry; the builder title-cases the rest.",
         "Plurals likewise: only irregular ones are listed."
       ],
+      "agentwake": "AgentWake",
+      "bundleassociation": "BundleAssociation",
+      "bundleitem": "BundleItem",
+      "groupbundleassociation": "GroupBundleAssociation",
+      "groupsoftwareassociation": "GroupSoftwareAssociation",
+      "hardwaremanufacturer": "HardwareManufacturer",
+      "hardwaremanufactureralias": "HardwareManufacturerAlias",
+      "hardwaremodel": "HardwareModel",
+      "hardwaremodelbundleassociation": "HardwareModelBundleAssociation",
+      "hardwaremodelrule": "HardwareModelRule",
       "hostautologout": "HostAutoLogout",
-      "hostscreensetting": "HostScreenSetting",
+      "hostdirectory": "HostDirectory",
+      "hostfactstate": "HostFactState",
+      "hostnetwork": "HostNetwork",
+      "hostprinter": "HostPrinter",
+      "hostsoftware": "HostSoftware",
+      "hostspooler": "HostSpooler",
+      "hostusersession": "HostUserSession",
       "imageassociation": "ImageAssociation",
       "imagepartitiontype": "ImagePartitionType",
       "imagetype": "ImageType",
@@ -109,6 +125,7 @@
       "printerassociation": "PrinterAssociation",
       "pxemenuoptions": "PxeMenuOption",
       "rolepermission": "RolePermission",
+      "regprofile": "RegProfile",
       "roleuserassociation": "RoleUserAssociation",
       "roleusergroupassociation": "RoleUserGroupAssociation",
       "scheduledtask": "ScheduledTask",
@@ -116,8 +133,12 @@
       "snapingroupassociation": "SnapinGroupAssociation",
       "snapinjob": "SnapinJob",
       "snapintask": "SnapinTask",
+      "softwareassociation": "SoftwareAssociation",
+      "softwarestatus": "SoftwareStatus",
       "storagegroup": "StorageGroup",
       "storagenode": "StorageNode",
+      "syncpath": "SyncPath",
+      "syncpathassociation": "SyncPathAssociation",
       "tasklog": "TaskLog",
       "taskstate": "TaskState",
       "tasktype": "TaskType",
@@ -153,7 +174,9 @@
       "os": "OSes",
       "pxemenuoptions": "PxeMenuOptions",
       "inventory": "Inventories",
-      "history": "Histories"
+      "history": "Histories",
+      "software": "Software",
+      "hostsoftware": "HostSoftware"
     }
   },
 
@@ -213,7 +236,10 @@
       "classes": [
         "host", "group", "image", "snapin", "task", "scheduledtask", "user",
         "storagenode", "storagegroup", "printer", "os", "module",
-        "multicastsession", "powermanagement", "setting", "site"
+        "multicastsession", "powermanagement", "setting", "site",
+        "bundle", "hardwaremanufacturer", "hardwaremanufactureralias",
+        "hardwaremodel", "hardwaremodelrule", "regprofile", "software",
+        "syncpath", "webhook"
       ]
     },
     "2": {
@@ -223,7 +249,10 @@
         "groupassociation", "imageassociation", "macaddressassociation",
         "moduleassociation", "printerassociation", "snapinassociation",
         "snapingroupassociation", "multicastsessionassociation",
-        "roleuserassociation", "roleusergroupassociation", "usergroupmember"
+        "roleuserassociation", "roleusergroupassociation", "usergroupmember",
+        "bundleassociation", "bundleitem", "groupbundleassociation",
+        "groupsoftwareassociation", "hardwaremodelbundleassociation",
+        "softwareassociation", "syncpathassociation"
       ]
     },
     "3": {
@@ -234,8 +263,10 @@
         "inventory", "ipxe", "keysequence", "nodefailure", "notifyevent", "oui",
         "plugin", "pxemenuoptions", "snapinjob", "snapintask", "tasklog",
         "taskstate", "tasktype", "usertracking", "hostautologout",
-        "hostscreensetting", "filedeletequeue", "role", "rolepermission",
-        "usergroup"
+        "filedeletequeue", "role", "rolepermission",
+        "usergroup", "architecture", "agentwake", "hostdirectory",
+        "hostfactstate", "hostnetwork", "hostprinter", "hostsoftware",
+        "hostspooler", "hostusersession", "softwarestatus"
       ]
     },
     "5": {
@@ -260,9 +291,58 @@
         "settingsCacheFlush":   { "function": "Clear-FogSettingsCache" },
         "settingsCacheRefresh": { "function": "Update-FogSettingsCache" },
         "snapinCreateWithFile": { "function": "New-FogSnapinWithFile",   "existing": "New-FogSnapin" },
-        "uploadSnapinFiles":    { "function": "Send-FogSnapinFiles" }
+        "uploadSnapinFiles":    { "function": "Send-FogSnapinFiles" },
+        "webhookRotate":        { "function": "Reset-FogWebhookSecret",  "note": "Returns the new secret once. The old one works for 24 more hours." },
+        "webhookTest":          { "function": "Test-FogWebhook",         "note": "Returns the id of the queued delivery." },
+        "webhookDeliveries":    { "function": "Get-FogWebhookDelivery",  "note": "A delivery pipes into Send-FogWebhookDelivery." },
+        "webhookRedeliver":   { "function": "Send-FogWebhookDelivery", "note": "Takes the id of a delivery, not of a webhook." }
       }
     }
+  },
+
+  "fixedRouteTags": {
+    "$comment": [
+      "Tags of the snapshot that are not route classes: they group fixed routes and",
+      "have no object schema. Each one needs an entry, so that a new tag stops the",
+      "build until somebody decides what it is. The builder fails when a tag here",
+      "has an object schema after all, or is no longer in the snapshot."
+    ],
+    "agent":         "Approval of agent enrollments between FOG servers.",
+    "bootpin":       "Revokes one boot PIN. FOG keeps no readable PIN object.",
+    "imagetransfer": "One FOG server reads the images of another one.",
+    "initrd":        "The list of available initrds, tier 5 route initrdUpdate.",
+    "kernel":        "The list of available kernels, tier 5 route kernelUpdate.",
+    "logfile":       "Reads a server log, tier 5 route logfiles.",
+    "network":       "Takes the leases that an external DHCP server sends.",
+    "oauth":         "The OAuth token endpoint, only on /api/v1.",
+    "settingscache": "The settings cache, tier 5 routes settingsCache*.",
+    "webhook-event": "What FOG sends to a webhook. It is not a route of the server."
+  },
+
+  "canonicalPathsOnly": {
+    "$comment": [
+      "Classes with routes of their own instead of the generic ones. The server has",
+      "PUT and DELETE /{class}/{id} for them, but not the /edit and /delete spellings",
+      "that the L1 layer sends. A generated cmdlet must use the path of the document."
+    ],
+    "classes": ["webhook"]
+  },
+
+  "retiredClasses": {
+    "$comment": [
+      "Classes that older FOG releases serve and the snapshot does not. FogApi still",
+      "has a function for them, so -coreObject must keep the name."
+    ],
+    "classes": ["hostscreensetting"]
+  },
+
+  "fogApi": {
+    "$comment": [
+      "The FogApi commit whose function names this file is checked against, for a",
+      "build outside the FogApi repo. FogApi itself builds against its own files."
+    ],
+    "repo": "https://github.com/darksidemilk/FogApi",
+    "commit": "f0e4eeaca603f42e9db53c29c78a683425e99188"
   },
 
   "handWritten": {
@@ -324,6 +404,10 @@
     "Get-FogScheduledTasks":             { "category": "workflow", "platform": "any", "targets": ["powershell", "python", "bash"] },
     "Resolve-HostID":                    { "category": "workflow", "platform": "any", "targets": ["powershell", "python", "bash"] },
     "Get-FogVersion":                    { "category": "workflow", "platform": "any", "targets": ["powershell", "python", "bash"], "note": "Probes system/info then falls back to service/getversion.php for 1.5." },
+    "Export-FogImageDefinitions":        { "category": "workflow", "platform": "any", "targets": ["powershell", "python", "bash"] },
+    "Find-FogHostIdInTable":             { "category": "workflow", "platform": "any", "targets": ["powershell", "python", "bash"], "note": "How Get-FogHost finds a host by mac or uuid on FOG 1.6 and later." },
+    "Get-FogHostScreenSetting":          { "category": "workflow", "platform": "any", "targets": ["powershell"], "note": "Written by the emitter from an older snapshot. FOG no longer serves hostscreensetting, so it works on an older server only." },
+    "New-FogTask":                       { "category": "workflow", "platform": "any", "targets": ["powershell"], "note": "Written by the emitter from an older snapshot. FOG no longer serves POST /task, so it works on an older server only. Start-FogHostTask queues a task on every version." },
     "Test-FogVerAbove1dot6":             { "category": "workflow", "platform": "any", "targets": ["powershell", "python", "bash"] },
 
     "Get-FogInventory":                  { "category": "local", "platform": "windows", "targets": ["powershell"], "note": "Splits in phase 5.5 into Get-FogLocalInventory and Get-FogHostInventory." },
@@ -333,11 +417,18 @@
     "Dismount-WinEfi":                   { "category": "local", "platform": "windows", "targets": ["powershell"] },
     "Get-WinEfiMountLetter":             { "category": "local", "platform": "windows", "targets": ["powershell"] },
     "Get-WinBcdPxeID":                   { "category": "local", "platform": "windows", "targets": ["powershell"] },
-    "Set-WinToBootToPxe":                { "category": "local", "platform": "windows", "targets": ["powershell"], "note": "Permanent boot order change. Unifies with efibootmgr as Set-FogBootToPxe in phase 5.5." },
-    "Get-WinNetBootOption":              { "category": "local", "platform": "windows", "targets": ["powershell"], "note": "Identifies the network boot entry by uefi device path rather than by description. Unifies with efibootmgr in phase 5.5." },
-    "Set-WinBootNext":                   { "category": "local", "platform": "windows", "targets": ["powershell"], "note": "One shot netboot via the uefi BootNext variable, the firmware consumes it. Unifies with efibootmgr -n in phase 5.5." },
-    "Get-WinBootNext":                   { "category": "local", "platform": "windows", "targets": ["powershell"] },
+    "Set-WinToBootToPxe":                { "category": "local", "platform": "windows", "targets": ["powershell"], "note": "Unifies with efibootmgr as Set-FogBootToPxe in phase 5.5." },
+
     "Clear-WinBootNext":                 { "category": "local", "platform": "windows", "targets": ["powershell"] },
+    "ConvertFrom-WinEfiLoadOption":      { "category": "local", "platform": "windows", "targets": ["powershell"] },
+    "Get-FogLocalIdentity":              { "category": "local", "platform": "any", "targets": ["powershell", "python", "bash"], "note": "The uuid, macs and hostname of this machine, which Get-FogHost matches on." },
+    "Get-WinBcdIdFromDescription":       { "category": "local", "platform": "windows", "targets": ["powershell"] },
+    "Get-WinBootNext":                   { "category": "local", "platform": "windows", "targets": ["powershell"] },
+    "Get-WinEfiVariable":                { "category": "local", "platform": "windows", "targets": ["powershell"] },
+    "Get-WinNetBootOption":              { "category": "local", "platform": "windows", "targets": ["powershell"] },
+    "Initialize-WinEfiApi":              { "category": "local", "platform": "windows", "targets": ["powershell"] },
+    "Set-WinBootNext":                   { "category": "local", "platform": "windows", "targets": ["powershell"] },
+    "Set-WinEfiVariable":                { "category": "local", "platform": "windows", "targets": ["powershell"] },
 
     "Get-FogServerSettings":             { "category": "config", "platform": "any", "targets": ["powershell", "python", "bash"] },
     "Set-FogServerSettings":             { "category": "config", "platform": "any", "targets": ["powershell", "python", "bash"] },
@@ -347,20 +438,12 @@
     "Disable-FogApiHTTPS":               { "category": "config", "platform": "any", "targets": ["powershell", "python", "bash"] },
 
     "Get-FogSecsSinceEpoch":             { "category": "utility", "platform": "any", "targets": [] },
-    "Test-StringNotNullOrEmpty":         { "category": "utility", "platform": "any", "targets": [] },
-    "Add-FogTypeName":                  { "category": "utility", "platform": "any", "targets": ["powershell"], "note": "Stamps FogApi.<Noun> type names on returned objects so the module's type data applies." },
-    "ConvertFrom-WinEfiLoadOption":     { "category": "local", "platform": "windows", "targets": ["powershell"], "note": "Parses a uefi Boot#### load option: description, device path nodes, network/IPv4/IPv6/mac." },
-    "ConvertTo-FogFilterQuery":         { "category": "utility", "platform": "any", "targets": ["powershell"], "note": "Encodes a hashtable as FOG's ?filter= query parameter." },
-    "ConvertTo-FogJsonBody":            { "category": "utility", "platform": "any", "targets": ["powershell"], "note": "Normalises -jsonData (string, hashtable or object) to the JSON string Invoke-FogApi sends." },
-    "Export-FogImageDefinitions":       { "category": "workflow", "platform": "any", "targets": ["powershell"], "note": "Exports image definitions to json files for syncing or migrating." },
-    "Find-FogHostIdInTable":            { "category": "utility", "platform": "any", "targets": ["powershell"], "note": "Host ids from a table by column value, for Get-FogHost -macAddr/-uuid on servers whose host list has no macs or inventory." },
-    "Get-FogCoreObjectList":            { "category": "utility", "platform": "any", "targets": ["powershell"], "note": "The -coreObject class list, generated from the spec." },
-    "Get-FogLocalIdentity":             { "category": "local", "platform": "any", "targets": ["powershell"], "note": "The local machine's uuid, mac addresses and hostname, per platform." },
-    "Get-WinBcdIdFromDescription":      { "category": "local", "platform": "windows", "targets": ["powershell"], "note": "Correlates a firmware boot entry's description with the bcdedit guid for the same entry." },
-    "Get-WinEfiVariable":               { "category": "local", "platform": "windows", "targets": ["powershell"], "note": "Reads a uefi variable through the Win32 firmware api." },
-    "Initialize-WinEfiApi":             { "category": "local", "platform": "windows", "targets": ["powershell"], "note": "Loads the Win32 firmware variable api and enables SeSystemEnvironmentPrivilege." },
-    "Register-FogTypeData":             { "category": "utility", "platform": "any", "targets": ["powershell"], "note": "Registers the module's ETS type data (display sets and methods)." },
-    "Set-WinEfiVariable":               { "category": "local", "platform": "windows", "targets": ["powershell"], "note": "Writes a uefi variable through the Win32 firmware api." }
+    "Add-FogTypeName":                   { "category": "utility", "platform": "any", "targets": [] },
+    "ConvertTo-FogFilterQuery":          { "category": "utility", "platform": "any", "targets": [] },
+    "ConvertTo-FogJsonBody":             { "category": "utility", "platform": "any", "targets": [] },
+    "Get-FogCoreObjectList":             { "category": "utility", "platform": "any", "targets": [], "note": "Written by spec/tools/New-FogCoreObjectList.ps1." },
+    "Register-FogTypeData":              { "category": "utility", "platform": "any", "targets": [] },
+    "Test-StringNotNullOrEmpty":         { "category": "utility", "platform": "any", "targets": [] }
   },
 
   "thinWrappers": {
@@ -372,17 +455,17 @@
       "operation is the snapshot operationId these stand in for, so the coverage",
       "matrix can mark it covered."
     ],
-    "Get-FogHosts":                { "operation": "listHost" },
-    "Get-FogImages":              { "operation": "listImage" },
-    "Get-FogGroups":              { "operation": "listGroup" },
-    "Get-FogSnapins":             { "operation": "listSnapin" },
-    "Get-FogModules":             { "operation": "listModule" },
-    "Get-FogSettings":            { "operation": "listSetting" },
-    "Get-FogSetting":             { "operation": "searchSetting" },
-    "Set-FogSetting":             { "operation": "updateSetting" },
-    "Get-FogMacAddresses":        { "operation": "listMacaddressassociation" },
-    "Get-FogGroupAssociations":   { "operation": "listGroupassociation" },
-    "Get-FogSnapinAssociations":  { "operation": "listSnapinassociation" }
+    "Get-FogHosts":                { "operation": "Host_List" },
+    "Get-FogImages":              { "operation": "Image_List" },
+    "Get-FogGroups":              { "operation": "Group_List" },
+    "Get-FogSnapins":             { "operation": "Snapin_List" },
+    "Get-FogModules":             { "operation": "Module_List" },
+    "Get-FogSettings":            { "operation": "Setting_List" },
+    "Get-FogSetting":             { "operation": "Setting_Search" },
+    "Set-FogSetting":             { "operation": "Setting_Update" },
+    "Get-FogMacAddresses":        { "operation": "Macaddressassociation_List" },
+    "Get-FogGroupAssociations":   { "operation": "Groupassociation_List" },
+    "Get-FogSnapinAssociations":  { "operation": "Snapinassociation_List" }
   },
 
   "fifteen": {
@@ -405,7 +488,11 @@
     "paging": "None. No limit(), no complex(), no MAX_ROWS, no paginate. The query string is ignored and lists are unbounded, so the pager collapses to one request.",
     "absentClasses": {
       "$comment": "Classes in the 1.6 snapshot that 1.5 has no route for. A generated cmdlet for one of these has to fail clearly on 1.5 rather than 404 obscurely.",
-      "classes": ["filedeletequeue", "role", "rolepermission", "roleuserassociation", "roleusergroupassociation", "usergroup", "usergroupmember", "hookevent", "notifyevent", "keysequence", "nodefailure"]
+      "classes": ["filedeletequeue", "role", "rolepermission", "roleuserassociation", "roleusergroupassociation", "usergroup", "usergroupmember", "hookevent", "notifyevent", "keysequence", "nodefailure", "architecture",
+                  "agentwake", "bundle", "bundleassociation", "bundleitem", "groupbundleassociation", "groupsoftwareassociation",
+                  "hardwaremanufacturer", "hardwaremanufactureralias", "hardwaremodel", "hardwaremodelbundleassociation", "hardwaremodelrule",
+                  "hostdirectory", "hostfactstate", "hostnetwork", "hostprinter", "hostsoftware", "hostspooler", "hostusersession",
+                  "regprofile", "software", "softwareassociation", "softwarestatus", "syncpath", "syncpathassociation", "webhook"]
     }
   }
 }

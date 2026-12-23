@@ -1,0 +1,17 @@
+{
+  "id": 1,
+  "hostID": 1,
+  "sessionKey": "",
+  "username": "",
+  "domain": "",
+  "sid": "",
+  "type": "",
+  "state": "",
+  "remoteHost": "",
+  "startedAt": "",
+  "endedAt": "",
+  "endReason": "",
+  "lastSeen": "",
+  "hostLink": "",
+  "host": ""
+}

@@ -39,7 +39,7 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
         $script:SpecRoot = Join-Path $script:RepoRoot 'spec'
         $script:SpecFile = Join-Path $script:SpecRoot 'fog-api-spec.json'
         $script:Spec = Get-Content -LiteralPath $script:SpecFile -Raw | ConvertFrom-Json
-        $script:Snapshot = Get-Content -LiteralPath (Join-Path $script:SpecRoot 'openapi/fog-1.6.json') -Raw | ConvertFrom-Json
+        $script:Snapshot = Get-Content -LiteralPath (Join-Path $script:SpecRoot 'openapi/fog-v1.json') -Raw | ConvertFrom-Json
         $script:Scratch = Join-Path ([System.IO.Path]::GetTempPath()) ("fogapi-spec-" + [guid]::NewGuid().ToString('N'))
         $null = New-Item -ItemType Directory -Path $script:Scratch -Force
     }
@@ -51,20 +51,22 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
     }
 
     Context 'the snapshot' {
-        It 'is the document FOG 1.6 serves, not a hand-written approximation' {
+        It 'is the v1 document FOG serves, not a hand-written approximation' {
             # These are the shapes every emitter reads. If the generator upstream
             # stops emitting them, generated cmdlets lose their typed parameters
             # and nobody would otherwise notice until the output looked thin.
-            $script:Snapshot.openapi | Should -Be '3.0.3'
+            $script:Snapshot.openapi | Should -Be '3.1.0'
             $script:Snapshot.'x-fog-paging'.maxRows | Should -BeGreaterThan 0
             $script:Snapshot.components.schemas.Printer.properties.name.'x-fog-column' | Should -Be 'pAlias'
-            $script:Snapshot.paths.'/printer'.get.operationId | Should -Be 'listPrinter'
+            $script:Snapshot.paths.'/printer'.get.operationId | Should -Be 'Printer_List'
         }
 
         It 'has a provenance record naming the commit it came from' {
             $provenance = Get-Content -LiteralPath (Join-Path $script:SpecRoot 'openapi/PROVENANCE.json') -Raw | ConvertFrom-Json
-            $provenance.source.commit | Should -Match '^[0-9a-f]{40}$'
-            $provenance.source.fogVersion | Should -Be $script:Snapshot.info.version
+            $provenance.commit | Should -Match '^[0-9a-f]{40}$'
+            $provenance.fogVersion | Should -Be $script:Snapshot.info.'x-fog-version'
+            $file = Join-Path $script:SpecRoot 'openapi/fog-v1.json'
+            (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash | Should -Be $provenance.documents[0].sha256
         }
     }
 
@@ -88,8 +90,9 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
         }
 
         It 'routes every generated cmdlet through the L1 layer' {
-            # Only the tier-5 fixed routes may call Invoke-FogApi directly, and
-            # only because those endpoints have no L1 representation at all.
+            # Only the tier-5 fixed routes and Remove-FogWebhook may call
+            # Invoke-FogApi directly, and only because those endpoints have no
+            # L1 representation at all.
             foreach ($fn in $script:Spec.functions) {
                 $fn.l1Function | Should -Not -BeNullOrEmpty -Because "$($fn.functionName) has no L1 function"
             }
@@ -98,7 +101,7 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
 
     Context 'the emitted files' -Skip:(-not $script:HasGenerated) {
         It 'match what the emitter produces right now' {
-            & (Join-Path $script:SpecRoot 'tools/New-FogApiFunctionFile.ps1') -Class printer -OutDir $script:Scratch | Out-Null
+            & (Join-Path $script:SpecRoot 'tools/New-FogApiFunctionFile.ps1') -OutDir $script:Scratch | Out-Null
             $emitted = @(Get-ChildItem -LiteralPath $script:Scratch -Filter '*.ps1')
             $emitted.Count | Should -BeGreaterThan 0
             foreach ($file in $emitted) {
@@ -108,11 +111,18 @@ Describe 'FOG API spec pipeline' -Skip:(-not $script:HasSpec) {
             }
         }
 
+        It 'exist for every command that already shipped' {
+            # The emitter never writes these, so nothing else notices a lost one.
+            foreach ($name in @(Get-Content -LiteralPath (Join-Path $script:SpecRoot 'released-cmdlets.txt') | Where-Object { $_ })) {
+                Join-Path $script:RepoRoot "FogApi/Public/$name.ps1" | Should -Exist
+            }
+        }
+
         It 'carries exactly one comment-based help block, first' {
             # Both build scripts locate the block by first-occurrence string
             # search, so a second block truncates the file at build time while
             # the source still looks fine.
-            foreach ($fn in @($script:Spec.functions | Where-Object { $_.class -eq 'printer' })) {
+            foreach ($fn in @($script:Spec.functions | Where-Object { $_.class -in 'printer', 'bundle', 'webhook' })) {
                 $path = Join-Path (Join-Path $script:RepoRoot 'FogApi') "Public/$($fn.functionName).ps1"
                 $content = Get-Content -LiteralPath $path -Raw
                 ([regex]::Matches($content, [regex]::Escape('<' + '#'))).Count | Should -Be 1

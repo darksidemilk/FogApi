@@ -1,0 +1,14 @@
+{
+  "count": 1,
+  "hardwaremodels": [
+    {
+      "id": 1,
+      "name": "ExampleHardwaremodel",
+      "description": "",
+      "createdTime": "",
+      "createdBy": "",
+      "firmwarePolicy": "",
+      "mainlink": ""
+    }
+  ]
+}

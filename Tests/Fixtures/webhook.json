@@ -1,0 +1,13 @@
+{
+  "id": 1,
+  "ownerID": 1,
+  "name": "ExampleWebhook",
+  "url": "",
+  "events": "task.completed",
+  "enabled": true,
+  "paused": true,
+  "deadCount": 1,
+  "prevSecretExpires": "",
+  "createdTime": "",
+  "createdBy": ""
+}

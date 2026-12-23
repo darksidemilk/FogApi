@@ -1,0 +1,13 @@
+{
+  "id": 1,
+  "hostID": 1,
+  "name": "ExampleHostprinter",
+  "uri": "",
+  "driver": "",
+  "isDefault": true,
+  "shared": true,
+  "observedAt": "",
+  "mainlink": "",
+  "hostLink": "",
+  "host": ""
+}

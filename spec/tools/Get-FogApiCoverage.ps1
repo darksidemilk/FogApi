@@ -30,7 +30,7 @@ let the report claim coverage that does not exist, which is the one thing it
 must never do.
 
 Reads spec/fog-api-spec.json, so it reports what the spec actually resolved to
-rather than what anyone intended, and spec/openapi/fog-1.6.json for the
+rather than what anyone intended, and spec/openapi/fog-v1.json for the
 denominator -- which operations the server declares at all. The resolved spec
 alone cannot supply that: it lists what FogApi models, so an operation missing
 from it may be absent upstream or merely un-modelled, and a report that renders
@@ -77,18 +77,42 @@ $spec = Get-Content -LiteralPath $SpecFile -Raw | ConvertFrom-Json
 # history/tasklog no longer declare the write verbs, so assuming every generic
 # route is served would print '-' for 28 operations that answer 501 or an
 # empty envelope.
-$snapshotFile = Join-Path (Join-Path $specRoot 'openapi') 'fog-1.6.json'
+$snapshotFile = Join-Path (Join-Path $specRoot 'openapi') 'fog-v1.json'
 if (-not (Test-Path -LiteralPath $snapshotFile)) {
     throw "Snapshot not found at $snapshotFile."
 }
 $snapshot = Get-Content -LiteralPath $snapshotFile -Raw | ConvertFrom-Json
 $httpMethods = @('get', 'post', 'put', 'patch', 'delete')
+
+# Route name -> the action half of FOG's operationId. A copy of the generic
+# shapes in $actionToRoute in Build-FogApiSpec.ps1, kept here so this script
+# runs on its own. It holds the thirteen routes the matrix scores, so it leaves
+# out classexport and classimport, which the matrix does not count.
+$routeToAction = @{
+    list = 'List'; indiv = 'Get'; create = 'Create'; update = 'Update'; delete = 'Delete'
+    search = 'Search'; count = 'Count'; names = 'ListName'; ids = 'ListId'; join = 'Join'
+    task = 'CreateTask'; cancel = 'CancelTask'; active = 'ListActive'
+}
+
 $servedOps = @{}
+$groupOf = @{}
 foreach ($path in $snapshot.paths.PSObject.Properties) {
     foreach ($method in $path.Value.PSObject.Properties) {
         if ($method.Name -notin $httpMethods) { continue }
         $id = $method.Value.operationId
         if ($id) { $servedOps[$id] = $true }
+        # FOG's operationId is Group_Action, and the group is the PHP short class
+        # name (MACAddressAssociation), not ucfirst of the tag. Learn it from the
+        # document: the group of a generic operation whose lowercase form is the
+        # operation's tag. Only a generic action counts, because a literal route
+        # can spell its group differently (Storagegroup_UploadSnapinFile beside
+        # StorageGroup_List).
+        $tag = @($method.Value.tags)[0]
+        $parts = $id -split '_', 2
+        if ($tag -and $parts.Count -eq 2 -and $parts[0].ToLowerInvariant() -eq $tag -and
+            $routeToAction.ContainsValue($parts[1])) {
+            $groupOf[$tag] = $parts[0]
+        }
     }
 }
 
@@ -108,6 +132,14 @@ $deferredRoutes = @(
         ForEach-Object { $_.Name }
 )
 
+# A command exists when its file is in Public. The spec alone cannot tell: it
+# says 'generate' before and after the emitter runs.
+$publicDir = Join-Path (Join-Path $repoRoot 'FogApi') 'Public'
+function Get-CommandState {
+    param([string]$Name)
+    if (Test-Path -LiteralPath (Join-Path $publicDir "$Name.ps1")) { 'covered' } else { 'planned' }
+}
+
 # operationId -> the function that answers for it
 $answeredBy = @{}
 foreach ($fn in $spec.functions) {
@@ -116,7 +148,7 @@ foreach ($fn in $spec.functions) {
     # list; scoring list as L1-only because it has no record of its own would
     # under-report by one row per class.
     foreach ($merged in @($fn.mergedOperations)) {
-        $mergedState = if ($fn.status -eq 'generate') { 'planned' } else { 'covered' }
+        $mergedState = if ($fn.status -eq 'generate') { Get-CommandState $fn.functionName } else { 'covered' }
         $answeredBy[$merged] = [pscustomobject]@{ name = $fn.functionName; state = $mergedState }
     }
     if ($fn.status -eq 'skipped-name-taken') {
@@ -126,11 +158,11 @@ foreach ($fn in $spec.functions) {
     } elseif ($fn.status -eq 'replaces-thin-wrapper') {
         $answeredBy[$fn.operationId] = [pscustomobject]@{ name = "$($fn.replaces) -> $($fn.functionName)"; state = 'covered' }
     } else {
-        $answeredBy[$fn.operationId] = [pscustomobject]@{ name = $fn.functionName; state = 'planned' }
+        $answeredBy[$fn.operationId] = [pscustomobject]@{ name = $fn.functionName; state = (Get-CommandState $fn.functionName) }
     }
 }
 foreach ($fx in $spec.fixedRoutes) {
-    $state = if ($fx.existing) { 'covered' } else { 'planned' }
+    $state = if ($fx.existing) { 'covered' } else { Get-CommandState $fx.functionName }
     $name = if ($fx.existing -and $fx.existing -ne $fx.functionName) { "$($fx.existing) -> $($fx.functionName)" } else { $fx.functionName }
     $answeredBy[$fx.operationId] = [pscustomobject]@{ name = $name; state = $state }
 }
@@ -153,13 +185,13 @@ foreach ($class in $classes) {
 
     $cells = [ordered]@{}
     foreach ($route in $genericRoutes) {
-        $opId = $route + $class.Substring(0,1).ToUpperInvariant() + $class.Substring(1)
         # Only score routes the server actually serves for this class, and let
         # the snapshot say so rather than guessing per route name. Every
-        # generic operation is named {route}{Class} in FOG's own document, which
-        # is the same id built above; the fixed routes are the only ones that
-        # break the convention and they are scored from $spec.fixedRoutes.
-        $served = $servedOps.ContainsKey($opId)
+        # generic operation is named {Group}_{Action} in FOG's own document,
+        # which is the same id built above; the fixed routes are the only ones
+        # that break the convention and they are scored from $spec.fixedRoutes.
+        $opId = if ($groupOf.ContainsKey($class)) { $groupOf[$class] + '_' + $routeToAction[$route] } else { '' }
+        $served = $opId -ne '' -and $servedOps.ContainsKey($opId)
 
         if (-not $served) { $cells[$route] = ''; continue }
 
@@ -194,7 +226,7 @@ $null = $sb.AppendLine()
 $null = $sb.AppendLine('| Key | Meaning |')
 $null = $sb.AppendLine('|---|---|')
 $null = $sb.AppendLine('| `x` | A typed cmdlet exists today. |')
-$null = $sb.AppendLine('| `o` | A typed cmdlet is specified and will be generated. |')
+$null = $sb.AppendLine('| `o` | A typed cmdlet is specified, but FogApi does not have it yet. |')
 $null = $sb.AppendLine('| `f` | Folded: a parameter on another cmdlet rather than a cmdlet of its own. |')
 $null = $sb.AppendLine('| `d` | Deferred: the operation is understood but deliberately not modelled yet. See `folded` in the spec for why. |')
 $null = $sb.AppendLine('| `-` | Reachable only through the generic L1 wrappers. |')
@@ -220,7 +252,7 @@ $null = $sb.AppendLine()
 $null = $sb.AppendLine('| Operation | Method | Path | Cmdlet | State | Note |')
 $null = $sb.AppendLine('|---|---|---|---|---|---|')
 foreach ($fx in ($spec.fixedRoutes | Sort-Object operationId)) {
-    $state = if ($fx.existing) { 'covered' } else { 'specified' }
+    $state = if ($answeredBy[$fx.operationId].state -eq 'covered') { 'covered' } else { 'specified' }
     $existing = if ($fx.existing -and $fx.existing -ne $fx.functionName) { "was ``$($fx.existing)``. " } else { '' }
     $note = ($existing + $(if ($fx.note) { $fx.note } else { '' })).Trim()
     $null = $sb.AppendLine(('| `{0}` | {1} | `{2}` | `{3}` | {4} | {5} |' -f `

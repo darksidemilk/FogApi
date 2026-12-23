@@ -20,17 +20,6 @@ ValidateSet entry breaks callers while adding one never does:
   unisearch        Find-FogObject's sentinel for a universal search
   siteassociation  a spelling older callers may already pass
 
-syncpath and syncpathassociation were added by hand for FOG 1.7.0, which routes
-both; it is the first release to. The current list is then every class FOG 1.7.0
-routes, plus the kept entries below.
-
-The 1.6 list was last edited by hand (FOG 1.6.1.43, fogproject PR #2208):
-fourteen classes added, including regprofile. The generator could not run
-against that FOG: dump-openapi.php still expects lib/fog, and the server's
-operationIds are now Class_Action, which Build-FogApiSpec.ps1 does not parse.
-hostscreensetting is kept although the server no longer routes it, because
-Get-FogHostScreenSetting still ships; a regeneration would drop both.
-
 The 1.5 list is hand-maintained: that line ships no schema manifest, so there is
 nothing to generate it from, and a generated one would be a guess.
 
@@ -74,18 +63,20 @@ Returns the 1.5 class names.
             )
         }
         return @(
-            'agentwake', 'architecture', 'filedeletequeue', 'group', 'groupassociation', 'groupsoftwareassociation',
-            'history', 'hookevent', 'host', 'hostautologout', 'hostdirectory', 'hostfactstate',
-            'hostnetwork', 'hostprinter', 'hostscreensetting', 'hostsoftware', 'hostspooler', 'hostusersession', 'image',
-            'imageassociation', 'imagepartitiontype', 'imagetype', 'inventory', 'ipxe', 'keysequence',
-            'macaddressassociation', 'module', 'moduleassociation', 'multicastsession', 'multicastsessionassociation', 'nodefailure',
-            'notifyevent', 'os', 'oui', 'plugin', 'powermanagement', 'printer',
-            'printerassociation', 'pxemenuoptions', 'regprofile', 'role', 'rolepermission', 'roleuserassociation',
-            'roleusergroupassociation', 'scheduledtask', 'setting', 'site', 'siteassociation', 'snapin',
-            'snapinassociation', 'snapingroupassociation', 'snapinjob', 'snapintask', 'software', 'softwareassociation',
-            'softwarestatus', 'storagegroup', 'storagenode', 'syncpath', 'syncpathassociation', 'task',
-            'tasklog', 'taskstate',
-            'tasktype', 'unisearch', 'user', 'usergroup', 'usergroupmember', 'usertracking'
+            'agentwake', 'architecture', 'bundle', 'bundleassociation', 'bundleitem', 'filedeletequeue',
+            'group', 'groupassociation', 'groupbundleassociation', 'groupsoftwareassociation', 'hardwaremanufacturer', 'hardwaremanufactureralias',
+            'hardwaremodel', 'hardwaremodelbundleassociation', 'hardwaremodelrule', 'history', 'hookevent', 'host',
+            'hostautologout', 'hostdirectory', 'hostfactstate', 'hostnetwork', 'hostprinter', 'hostscreensetting',
+            'hostsoftware', 'hostspooler', 'hostusersession', 'image', 'imageassociation', 'imagepartitiontype',
+            'imagetype', 'inventory', 'ipxe', 'keysequence', 'macaddressassociation', 'module',
+            'moduleassociation', 'multicastsession', 'multicastsessionassociation', 'nodefailure', 'notifyevent', 'os',
+            'oui', 'plugin', 'powermanagement', 'printer', 'printerassociation', 'pxemenuoptions',
+            'regprofile', 'role', 'rolepermission', 'roleuserassociation', 'roleusergroupassociation', 'scheduledtask',
+            'setting', 'site', 'siteassociation', 'snapin', 'snapinassociation', 'snapingroupassociation',
+            'snapinjob', 'snapintask', 'software', 'softwareassociation', 'softwarestatus', 'storagegroup',
+            'storagenode', 'syncpath', 'syncpathassociation', 'task', 'tasklog', 'taskstate',
+            'tasktype', 'unisearch', 'user', 'usergroup', 'usergroupmember', 'usertracking',
+            'webhook'
         )
     }
 

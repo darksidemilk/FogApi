@@ -11,7 +11,7 @@ Send-FogWolTask sends isActive as "1;". Neither is reachable by a test that only
 checks the 1.6 path, and neither is possible once the body is an object.
 
 The body is described by the server, so the class is generated rather than
-invented. Source is spec/openapi/fog-1.6.json -- the snapshot of FOG's own
+invented. Source is spec/openapi/fog-v1.json -- the snapshot of FOG's own
 document, never hand-edited -- at POST /{class}/{id}/task. All five task routes
 (host, group, multicastsession, scheduledtask, task) declare the same body, and
 this asserts that rather than assuming it.
@@ -57,7 +57,7 @@ recorded in CONTEXT-typed-objects-plan.md:
     function. This emitter does not emit OutputType; the note is for callers.
 
 .PARAMETER SnapshotFile
-The OpenAPI snapshot. Defaults to spec/openapi/fog-1.6.json.
+The OpenAPI snapshot. Defaults to spec/openapi/fog-v1.json.
 
 .PARAMETER OutFile
 Where to write. Defaults to FogApi/Classes/FogTaskRequest.ps1.
@@ -76,7 +76,7 @@ $ErrorActionPreference = 'Stop'
 
 $specRoot = Split-Path -Parent (Split-Path -Parent $PSCommandPath)
 $repoRoot = Split-Path -Parent $specRoot
-if (-not $SnapshotFile) { $SnapshotFile = Join-Path (Join-Path $specRoot 'openapi') 'fog-1.6.json' }
+if (-not $SnapshotFile) { $SnapshotFile = Join-Path (Join-Path $specRoot 'openapi') 'fog-v1.json' }
 if (-not $OutFile) {
     $OutFile = Join-Path (Join-Path (Join-Path $repoRoot 'FogApi') 'Classes') 'FogTaskRequest.ps1'
 }

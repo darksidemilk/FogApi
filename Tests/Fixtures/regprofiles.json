@@ -1,0 +1,24 @@
+{
+  "count": 1,
+  "regprofiles": [
+    {
+      "id": 1,
+      "name": "ExampleRegprofile",
+      "slug": "",
+      "description": "",
+      "mask": "",
+      "nextNumber": 1,
+      "imageID": 1,
+      "productKey": true,
+      "deploy": true,
+      "enabled": true,
+      "manageMenu": true,
+      "menuID": 1,
+      "createdTime": "",
+      "createdBy": "",
+      "mainlink": "",
+      "imageLink": "",
+      "groups": ""
+    }
+  ]
+}

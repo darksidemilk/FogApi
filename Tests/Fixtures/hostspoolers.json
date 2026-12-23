@@ -1,0 +1,13 @@
+{
+  "count": 1,
+  "hostspoolers": [
+    {
+      "id": 1,
+      "hostID": 1,
+      "subsystem": "",
+      "observedAt": "",
+      "hostLink": "",
+      "host": ""
+    }
+  ]
+}
