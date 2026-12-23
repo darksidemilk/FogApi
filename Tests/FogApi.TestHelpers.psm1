@@ -441,6 +441,9 @@ function Get-FogMockResponse {
             'DELETE/cancel'   { return '' }
             'POST/collection' { return New-EchoedObject -body $jsonData -id 1 }
             'PUT/edit'        { return New-EchoedObject -body $jsonData -id $objectId }
+            # Webhook is the one class with no /edit and no /delete route.
+            'PUT/single'      { if ($class -eq 'webhook') { return New-EchoedObject -body $jsonData -id $objectId } }
+            'DELETE/single'   { if ($class -eq 'webhook') { return Get-Fixture 'delete-result.json' } }
             'DELETE/delete'   { if (Test-Fixture 'delete-result.json') { return Get-Fixture 'delete-result.json' } }
         }
     }

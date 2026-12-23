@@ -60,8 +60,9 @@ if (-not $OutFile) {
 $spec = Get-Content -LiteralPath $SpecFile -Raw | ConvertFrom-Json
 $classes = @($spec.schemas.PSObject.Properties.Name)
 
-# Never removed, for the reasons in the help above.
-$keep = @('unisearch', 'siteassociation')
+# Never removed, for the reasons in the help above. A retired class stays too:
+# a released command still calls it on an older server.
+$keep = @('unisearch', 'siteassociation') + @($spec.retiredClasses)
 $all = @(($classes + $keep) | Sort-Object -Unique)
 
 $lines = [System.Collections.Generic.List[string]]::new()

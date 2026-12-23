@@ -1,0 +1,146 @@
+#
+# What the generated cmdlets send, for each shape the emitter writes: list, get,
+# create, update, delete and search. A fake server stands in below
+# Invoke-FogApi (Invoke-RestMethod is mocked), so the verbose and debug streams
+# are the real ones.
+#
+# Accepts the same container Data as the other files under Tests/ even though
+# it does not use them. See Tests/Invoke-FogApi.Tests.ps1.
+param(
+    [switch]$RealServer,
+    [string[]]$Function,
+    [string]$CoverageReportPath
+)
+
+BeforeDiscovery {
+    $root = Split-Path -Parent $PSScriptRoot
+    $spec = Get-Content -LiteralPath (Join-Path $root 'spec/fog-api-spec.json') -Raw | ConvertFrom-Json
+    $released = @(Get-Content -LiteralPath (Join-Path $root 'spec/released-cmdlets.txt') | Where-Object { $_ })
+    $script:NewCmdlets = @($spec.functions |
+        Where-Object { $_.status -in 'generate', 'replaces-thin-wrapper' -and $_.functionName -notin $released } |
+        ForEach-Object { @{ Name = $_.functionName; Route = $_.routeName } })
+}
+
+Describe 'generated cmdlets' {
+    BeforeAll {
+        Import-Module (Join-Path $PSScriptRoot '..' 'FogApi' 'FogApi.psd1') -Force
+        # Not a real secret. The tests look for it in every stream.
+        $script:Marker = 'marker-value-7f3a'
+    }
+
+    BeforeEach {
+        $script:Calls = [System.Collections.Generic.List[object]]::new()
+        Mock -ModuleName FogApi Get-FogServerSettings {
+            [pscustomobject]@{ fogApiToken = 'a'; fogUserToken = 'b'; fogServer = 'fog-server' }
+        }
+        Mock -ModuleName FogApi Get-FogVersion { '1.9.0' }
+        Mock -ModuleName FogApi Invoke-RestMethod {
+            $script:Calls.Add([pscustomobject]@{ Method = "$Method".ToUpper(); Uri = "$Uri"; Body = $Body })
+            $path = ("$Uri" -replace '^http://fog-server/fog/', '') -replace '\?.*$', ''
+            $row = [pscustomobject]@{ id = 7; name = 'Lab' }
+            if ("$Method" -ne 'GET') { return $row }
+            if ($path -match '/count$') { return [pscustomobject]@{ total = 1 } }
+            if ($path -match '/\d+$') { return $row }
+            [pscustomobject]@{ recordsTotal = 1; recordsFiltered = 1; data = @($row) }
+        }
+    }
+
+    It 'lists' {
+        @(Get-FogBundle)[0].name | Should -Be 'Lab'
+        $script:Calls[0].Method | Should -Be 'GET'
+        $script:Calls[0].Uri | Should -Match '/fog/bundle(\?|$)'
+    }
+
+    It 'gets one by id, from a parameter and from the pipeline' {
+        (Get-FogBundle -id 7).id | Should -Be 7
+        ([pscustomobject]@{ id = 7 } | Get-FogBundle).id | Should -Be 7
+        $script:Calls.Count | Should -Be 2
+        $script:Calls | ForEach-Object { $_.Uri | Should -Match '/fog/bundle/7$' }
+    }
+
+    It 'creates, and sends only the bound fields' {
+        New-FogBundle -name 'Lab' | Out-Null
+        $script:Calls[0].Method | Should -Be 'POST'
+        $script:Calls[0].Uri | Should -Match '/fog/bundle$'
+        $script:Calls[0].Body | Should -Be '{"name":"Lab"}'
+    }
+
+    It 'updates, and sends only the bound fields' {
+        [pscustomobject]@{ id = 7 } | Update-FogBundle -name 'Lab' | Out-Null
+        $script:Calls[0].Method | Should -Be 'PUT'
+        $script:Calls[0].Uri | Should -Match '/fog/bundle/7/edit$'
+        $script:Calls[0].Body | Should -Be '{"name":"Lab"}'
+    }
+
+    It 'deletes' {
+        Remove-FogBundle -id 7 -Confirm:$false | Out-Null
+        $script:Calls[0].Method | Should -Be 'DELETE'
+        $script:Calls[0].Uri | Should -Match '/fog/bundle/7/delete$'
+    }
+
+    It 'searches' {
+        @(Find-FogBundle -stringToSearch 'Lab')[0].name | Should -Be 'Lab'
+        $script:Calls[0].Method | Should -Be 'GET'
+        $script:Calls[0].Uri | Should -Match '/fog/bundle/search/Lab'
+    }
+
+    It 'uses the paths a webhook has' {
+        Get-FogWebhook -name 'Lab' | Out-Null
+        Update-FogWebhook -id 7 -paused $false | Out-Null
+        Remove-FogWebhook -id 7 -Confirm:$false | Out-Null
+        $seen = @($script:Calls | ForEach-Object { '{0} {1}' -f $_.Method, (($_.Uri -replace '^.*/fog/', '') -replace '\?.*$', '') })
+        $seen | Should -Be @('GET webhook', 'GET webhook/7', 'PUT webhook/7', 'DELETE webhook/7')
+    }
+
+    It 'sends a one-item list as a list' {
+        New-FogWebhook -url 'https://example.com/' -events 'task.failed' | Out-Null
+        ($script:Calls[0].Body | ConvertFrom-Json).events -is [array] | Should -BeTrue
+    }
+
+    It 'shows no field value on the <Stream> stream' -ForEach @(
+        @{ Stream = 'verbose' }, @{ Stream = 'debug' }
+    ) {
+        # Invoke-RestMethod shows the body on the debug stream. This mock does
+        # the same. It is made in the module, so it sees the preferences there.
+        InModuleScope FogApi {
+            $script:SentBodies = @()
+            Mock Invoke-RestMethod {
+                Write-Debug "body $Body"
+                $script:SentBodies += $Body
+                [pscustomobject]@{ id = 7 }
+            }
+        }
+        $on = @{ $Stream = $true }
+        $out = @(
+            New-FogWebhook -url "https://example.com/$script:Marker" @on *>&1
+            Update-FogWebhook -id 7 -settings @{ url = "https://example.com/$script:Marker" } @on *>&1
+        )
+        $sent = InModuleScope FogApi { $script:SentBodies }
+        @($sent | Where-Object { $_ -match $script:Marker }).Count | Should -Be 2
+        $out | ForEach-Object { "$_" } | Should -Not -Match $script:Marker
+    }
+
+    It 'gives the server''s reason when an older server lacks the route' {
+        Mock -ModuleName FogApi Invoke-FogApi { throw 'FOG API GET http://fog-server/fog/bundle failed with HTTP 404: Not Found' }
+        { Get-FogBundle } | Should -Throw '*HTTP 404*'
+    }
+
+    It '<Name> sends nothing with -WhatIf and asks as its verb requires' -ForEach (
+        $script:NewCmdlets | Where-Object { $_.Route -in 'create', 'update', 'delete' }
+    ) {
+        $cmd = Get-Command $Name
+        $binding = $cmd.ScriptBlock.Attributes | Where-Object { $_ -is [System.Management.Automation.CmdletBindingAttribute] }
+        $binding.SupportsShouldProcess | Should -BeTrue
+        $binding.ConfirmImpact | Should -Be $(if ($Route -eq 'delete') { 'High' } else { 'Medium' })
+
+        $bound = @{ WhatIf = $true }
+        foreach ($p in $cmd.Parameters.Values) {
+            $required = @($p.Attributes | Where-Object { $_ -is [Parameter] -and $_.Mandatory }).Count -gt 0
+            if (-not $required) { continue }
+            $set = $p.Attributes | Where-Object { $_ -is [ValidateSet] } | Select-Object -First 1
+            $bound[$p.Name] = if ($set) { $set.ValidValues[0] } else { 1 }
+        }
+        & $Name @bound | Should -BeNullOrEmpty
+        $script:Calls.Count | Should -Be 0
+    }
+}
