@@ -1,0 +1,12 @@
+{
+  "count": 1,
+  "hardwaremanufacturers": [
+    {
+      "id": 1,
+      "name": "ExampleHardwaremanufacturer",
+      "createdTime": "",
+      "createdBy": "",
+      "mainlink": ""
+    }
+  ]
+}

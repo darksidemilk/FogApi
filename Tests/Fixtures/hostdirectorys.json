@@ -1,0 +1,25 @@
+{
+  "count": 1,
+  "hostdirectorys": [
+    {
+      "id": 1,
+      "hostID": 1,
+      "joined": true,
+      "kind": "",
+      "domain": "",
+      "netbios": "",
+      "computerDN": "",
+      "machineAccount": "",
+      "site": "",
+      "observedAt": "",
+      "placementAt": "",
+      "placementError": "",
+      "joinAt": "",
+      "joinError": "",
+      "rejoinConfig": "",
+      "rejoinState": "",
+      "hostLink": "",
+      "host": ""
+    }
+  ]
+}

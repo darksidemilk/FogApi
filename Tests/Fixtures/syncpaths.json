@@ -1,0 +1,17 @@
+{
+  "count": 1,
+  "syncpaths": [
+    {
+      "id": 1,
+      "name": "ExampleSyncpath",
+      "path": "",
+      "isEnabled": true,
+      "toReplicate": true,
+      "deleteOnTarget": true,
+      "createdTime": "",
+      "createdBy": "",
+      "mainlink": "",
+      "storagegroups": ""
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "count": 1,
+  "groupbundleassociations": [
+    {
+      "id": 1,
+      "groupID": 1,
+      "bundleID": 1,
+      "sequence": 1,
+      "groupLink": ""
+    }
+  ]
+}
