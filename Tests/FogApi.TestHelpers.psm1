@@ -234,6 +234,9 @@ function Get-FogMockResponse {
         '^webhook/\d+/rotate$' {
             if ($Method -eq 'POST') { return [PSCustomObject]@{ id = 1; name = 'ExampleWebhook'; secret = 'the-new-secret' } }
         }
+        '^webhook/\d+/deliveries$' {
+            if ($Method -eq 'GET') { return [PSCustomObject]@{ data = @([PSCustomObject]@{ id = 12; state = 'dead' }) } }
+        }
         '^webhook/(\d+/test|delivery/\d+/redeliver)$' {
             if ($Method -eq 'POST') { return [PSCustomObject]@{ id = 12; state = 'pending' } }
         }

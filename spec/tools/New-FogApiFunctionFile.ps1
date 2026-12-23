@@ -432,6 +432,13 @@ function New-FunctionFile {
     $help = [System.Collections.Generic.List[string]]::new()
     $params = [System.Collections.Generic.List[string]]::new()
 
+    # Follows ShouldProcess in every write.
+    $confirmed = @(
+        '        # The person said yes. The commands called below inherit -Confirm and',
+        '        # would ask again.',
+        '        $ConfirmPreference = ''None'';'
+    )
+
     switch ($Fn.routeName) {
         'indiv' {
             # Twenty-one of the fifty-two classes have no name column -- association
@@ -694,6 +701,7 @@ function New-FunctionFile {
             $params.Add('        [hashtable]$settings')
             $body.AddRange([string[]]@(New-PayloadBlock -Fields $writable))
             $body.Add(('        if (-not $PSCmdlet.ShouldProcess(''{0}'', ''Create'')) {{ return; }}' -f $noun))
+            $body.AddRange([string[]]$confirmed)
             $body.Add(('        Write-Verbose "creating fog {0}";' -f $noun))
             $body.Add('        # Verbose and debug are off below: those streams would show the body.')
             $body.Add(('        return (Add-FogTypeName -InputObject (New-FogObject -type object -coreObject {0} -jsonData ($payload | ConvertTo-Json -Compress) -Verbose:$false -Debug:$false) -TypeName ''FogApi.{1}'');' -f $noun, $titleNoun))
@@ -749,6 +757,7 @@ function New-FunctionFile {
             $body.Add('        $objectId = if ($id -is [System.Management.Automation.PSObject] -and $id.PSObject.Properties.Name -contains ''id'') { $id.id } else { $id };')
             $body.AddRange([string[]]@(New-PayloadBlock -Fields $writable))
             $body.Add(('        if (-not $PSCmdlet.ShouldProcess("{0} $objectId", ''Update'')) {{ return; }}' -f $noun))
+            $body.AddRange([string[]]$confirmed)
             $body.Add(('        Write-Verbose "updating fog {0} $objectId";' -f $noun))
             $body.Add('        # Verbose and debug are off below: those streams would show the body.')
             # This class has no /edit route, which is what the L1 function sends by default.
@@ -777,6 +786,7 @@ function New-FunctionFile {
             $params.Add('        [Object]$id')
             $body.Add('        $objectId = if ($id -is [System.Management.Automation.PSObject] -and $id.PSObject.Properties.Name -contains ''id'') { $id.id } else { $id };')
             $body.Add(('        if (-not $PSCmdlet.ShouldProcess("{0} $objectId", ''Remove'')) {{ return; }}' -f $noun))
+            $body.AddRange([string[]]$confirmed)
             $body.Add(('        Write-Verbose "removing fog {0} $objectId";' -f $noun))
             if ($Fn.canonicalPathOnly) {
                 $body.Add('        # This class has no /delete route, which is what Remove-FogObject sends.')
@@ -831,6 +841,7 @@ function New-FunctionFile {
             $params.Add('        [FogTaskRequest]$TaskRequest')
             $body.Add('        $request = if ($PSBoundParameters.ContainsKey(''TaskRequest'')) { $TaskRequest } else { [FogTaskRequest]::new() };')
             $body.Add(('        if (-not $PSCmdlet.ShouldProcess("{0} $id", ''Queue a task'')) {{ return; }}' -f $noun))
+            $body.AddRange([string[]]$confirmed)
             $body.Add(('        Write-Verbose "queuing a fog {0} task on $id";' -f $noun))
             $body.Add(('        return New-FogObject -type objecttasktype -coreTaskObject {0} -IDofObject $id -jsonData $request;' -f $noun))
         }
@@ -856,6 +867,7 @@ function New-FunctionFile {
             $params.Add('        [FogObjectRefTransform()]')
             $params.Add('        [Object]$id')
             $body.Add(('        if (-not $PSCmdlet.ShouldProcess("{0} $id", ''Cancel the task'')) {{ return; }}' -f $noun))
+            $body.AddRange([string[]]$confirmed)
             $body.Add(('        Write-Verbose "cancelling the fog {0} task on $id";' -f $noun))
             $body.Add(('        return Remove-FogObject -type objecttasktype -coreTaskObject {0} -IDofObject $id;' -f $noun))
         }

@@ -119,6 +119,7 @@ Endpoints with no class shape, so no L1 representation. These are the only cmdle
 | `System_GetOpenapi` | GET | `/system/openapi` | `Get-FogApiSpec` | specified | Unauthenticated. The runtime half of this whole effort. |
 | `System_GetWhoami` | GET | `/whoami` | `Get-FogCurrentUser` | specified |  |
 | `System_SearchAll` | GET | `/unisearch` | `Find-FogAll` | specified | -Limit is per entity type, not a total, and there is no nextUrl. Must not reuse -First. |
+| `Webhook_ListDelivery` | GET | `/webhook/{id}/deliveries` | `Get-FogWebhookDelivery` | covered | A delivery pipes into Send-FogWebhookDelivery. |
 | `Webhook_Redeliver` | POST | `/webhook/delivery/{id}/redeliver` | `Send-FogWebhookDelivery` | covered | Takes the id of a delivery, not of a webhook. |
 | `Webhook_Rotate` | POST | `/webhook/{id}/rotate` | `Reset-FogWebhookSecret` | covered | Returns the new secret once. The old one works for 24 more hours. |
 | `Webhook_Test` | POST | `/webhook/{id}/test` | `Test-FogWebhook` | covered | Returns the id of the queued delivery. |

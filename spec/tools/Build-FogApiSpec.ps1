@@ -185,7 +185,7 @@ $fixedRouteOpId = @{
     snapinCreateWithFile = 'Snapin_CreateWithFile'
     uploadSnapinFiles = 'Storagegroup_UploadSnapinFile'
     webhookRotate = 'Webhook_Rotate'; webhookTest = 'Webhook_Test'
-    webhookRedeliver = 'Webhook_Redeliver'
+    webhookDeliveries = 'Webhook_ListDelivery'; webhookRedeliver = 'Webhook_Redeliver'
 }
 
 # Every tag is a route class, except 'system' and the ones the overlay declares

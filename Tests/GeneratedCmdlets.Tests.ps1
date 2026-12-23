@@ -113,6 +113,112 @@ Describe 'generated cmdlets' {
         $binding.ConfirmImpact | Should -Be $Impact
     }
 
+    It 'reads every page of deliveries, and pipes them into Send-FogWebhookDelivery' {
+        Mock -ModuleName FogApi Invoke-RestMethod {
+            $script:Calls.Add([pscustomobject]@{ Method = "$Method".ToUpper(); Uri = "$Uri"; Body = $Body })
+            if ("$Method" -eq 'POST') { return [pscustomobject]@{ id = 1; state = 'pending' } }
+            # Two pages, with the unversioned envelope of the server.
+            if ("$Uri" -match 'start=0&') {
+                return [pscustomobject]@{ recordsReturned = 1; nextUrl = 'more'; data = @([pscustomobject]@{ id = 31; state = 'dead' }) }
+            }
+            [pscustomobject]@{ recordsReturned = 1; nextUrl = $null; data = @([pscustomobject]@{ id = 32; state = 'delivered' }) }
+        }
+        $rows = @([pscustomobject]@{ id = 7 } | Get-FogWebhookDelivery)
+        $rows.id | Should -Be @(31, 32)
+        $script:Calls[0].Uri | Should -Match '/fog/webhook/7/deliveries\?'
+
+        $rows | Where-Object state -eq 'dead' | Send-FogWebhookDelivery | Out-Null
+        $script:Calls[2].Uri | Should -Match '/fog/webhook/delivery/31/redeliver$'
+        $script:Calls.Count | Should -Be 3
+    }
+
+    It '<Command> asks <Questions> time(s)' -ForEach @(
+        @{ Command = 'New-FogBundle -name x -Confirm';           Questions = 1 }
+        @{ Command = 'Update-FogBundle -id 7 -name x -Confirm';  Questions = 1 }
+        @{ Command = 'Remove-FogBundle -id 7 -Confirm';          Questions = 1 }
+        @{ Command = 'Remove-FogBundle -id 7';                   Questions = 1 }
+        @{ Command = 'Reset-FogWebhookSecret -id 7 -Confirm';    Questions = 1 }
+        @{ Command = 'Test-FogWebhook -id 7 -Confirm';           Questions = 1 }
+        @{ Command = 'Send-FogWebhookDelivery -id 7 -Confirm';   Questions = 1 }
+        # One question for each object: a yes covers only the object it names.
+        @{ Command = '7, 8 | Remove-FogBundle';                  Questions = 2 }
+        @{ Command = '7, 8 | Update-FogBundle -name x -Confirm'; Questions = 2 }
+    ) {
+        # A host that answers Yes and counts the questions.
+        if (-not ('FogTestHost' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Management.Automation;
+using System.Management.Automation.Host;
+using System.Security;
+public class FogTestUI : PSHostUserInterface {
+    public int Questions;
+    public override PSHostRawUserInterface RawUI { get { return null; } }
+    public override Dictionary<string, PSObject> Prompt(string c, string m, Collection<FieldDescription> d) { throw new NotSupportedException(); }
+    public override int PromptForChoice(string c, string m, Collection<ChoiceDescription> o, int d) { Questions++; return 0; }
+    public override PSCredential PromptForCredential(string c, string m, string u, string t) { throw new NotSupportedException(); }
+    public override PSCredential PromptForCredential(string c, string m, string u, string t, PSCredentialTypes a, PSCredentialUIOptions o) { throw new NotSupportedException(); }
+    public override string ReadLine() { throw new NotSupportedException(); }
+    public override SecureString ReadLineAsSecureString() { throw new NotSupportedException(); }
+    public override void Write(string v) { }
+    public override void Write(ConsoleColor f, ConsoleColor b, string v) { }
+    public override void WriteLine(string v) { }
+    public override void WriteErrorLine(string v) { }
+    public override void WriteDebugLine(string v) { }
+    public override void WriteVerboseLine(string v) { }
+    public override void WriteWarningLine(string v) { }
+    public override void WriteProgress(long s, ProgressRecord r) { }
+}
+public class FogTestHost : PSHost {
+    public readonly FogTestUI TestUI = new FogTestUI();
+    private readonly Guid id = Guid.NewGuid();
+    public override CultureInfo CurrentCulture { get { return CultureInfo.InvariantCulture; } }
+    public override CultureInfo CurrentUICulture { get { return CultureInfo.InvariantCulture; } }
+    public override Guid InstanceId { get { return id; } }
+    public override string Name { get { return "FogTestHost"; } }
+    public override Version Version { get { return new Version(1, 0); } }
+    public override PSHostUserInterface UI { get { return TestUI; } }
+    public override void EnterNestedPrompt() { }
+    public override void ExitNestedPrompt() { }
+    public override void NotifyBeginApplication() { }
+    public override void NotifyEndApplication() { }
+    public override void SetShouldExit(int c) { }
+}
+'@
+        }
+        $testHost = [FogTestHost]::new()
+        $iss = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
+        if ($IsWindows -or $PSVersionTable.PSEdition -eq 'Desktop') { $iss.ExecutionPolicy = 'Bypass' }
+        $runspace = [runspacefactory]::CreateRunspace($testHost, $iss)
+        $shell = [powershell]::Create()
+        try {
+            $runspace.Open()
+            $shell.Runspace = $runspace
+            $null = $shell.AddScript({
+                param($Manifest, $Command)
+                $ErrorActionPreference = 'Stop'
+                Import-Module $Manifest -WarningAction SilentlyContinue
+                $global:Sent = 0
+                & (Get-Module FogApi) {
+                    function script:Get-FogServerSettings { [pscustomobject]@{ fogApiToken = 'a'; fogUserToken = 'b'; fogServer = 'fog-server' } }
+                    function script:Get-FogVersion { '1.9.0' }
+                    function script:Invoke-RestMethod { $global:Sent++; [pscustomobject]@{ id = 7 } }
+                }
+                $null = Invoke-Expression $Command
+                $global:Sent
+            }).AddArgument((Join-Path $PSScriptRoot '..' 'FogApi' 'FogApi.psd1')).AddArgument($Command)
+            $sent = $shell.Invoke()
+            $sent[-1] | Should -Be $Questions -Because 'each question got a yes, so each object is sent once'
+            $testHost.TestUI.Questions | Should -Be $Questions
+        } finally {
+            $shell.Dispose()
+            $runspace.Dispose()
+        }
+    }
+
     It 'returns the new webhook secret, and shows it on no other stream' {
         InModuleScope FogApi {
             Mock Invoke-RestMethod {

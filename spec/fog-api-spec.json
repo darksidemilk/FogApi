@@ -119,7 +119,7 @@
     "toGenerate": 231,
     "skippedNameTaken": 5,
     "replacesThinWrapper": 10,
-    "fixedRoutes": 18,
+    "fixedRoutes": 19,
     "handWritten": 76
   },
   "functions": [
@@ -8157,6 +8157,18 @@
       "tier": "5",
       "existing": null,
       "note": "Returns the id of the queued delivery.",
+      "l1Function": null
+    },
+    {
+      "functionName": "Get-FogWebhookDelivery",
+      "operationId": "Webhook_ListDelivery",
+      "method": "GET",
+      "path": "/webhook/{id}/deliveries",
+      "permission": "webhook.view",
+      "summary": "List the deliveries of a webhook endpoint",
+      "tier": "5",
+      "existing": null,
+      "note": "A delivery pipes into Send-FogWebhookDelivery.",
       "l1Function": null
     },
     {

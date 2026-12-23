@@ -294,7 +294,8 @@
         "uploadSnapinFiles":    { "function": "Send-FogSnapinFiles" },
         "webhookRotate":        { "function": "Reset-FogWebhookSecret",  "note": "Returns the new secret once. The old one works for 24 more hours." },
         "webhookTest":          { "function": "Test-FogWebhook",         "note": "Returns the id of the queued delivery." },
-        "webhookRedeliver":     { "function": "Send-FogWebhookDelivery", "note": "Takes the id of a delivery, not of a webhook." }
+        "webhookDeliveries":    { "function": "Get-FogWebhookDelivery",  "note": "A delivery pipes into Send-FogWebhookDelivery." },
+        "webhookRedeliver":   { "function": "Send-FogWebhookDelivery", "note": "Takes the id of a delivery, not of a webhook." }
       }
     }
   },
